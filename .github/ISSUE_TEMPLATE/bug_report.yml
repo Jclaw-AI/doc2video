@@ -1,35 +1,50 @@
-name: 不具合報告 / Bug report
-description: 期待どおりに動かないときはこちら / Something is not working as expected
+name: Bug report
+description: Something doesn't work as it should
 labels: [bug]
 body:
   - type: textarea
     id: what
     attributes:
-      label: 何が起きたか / What happened
-      description: エラーメッセージがあれば貼ってください（API キーは消してください） / Paste error messages, with API keys removed
+      label: What happened
+      description: What you did, what you expected and what happened instead. Screenshots help.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 再現手順 / Steps to reproduce
+      label: Steps to reproduce
       placeholder: |
-        1.
-        2.
-        3.
+        1. Open …
+        2. Click …
+        3. See …
     validations:
       required: true
-  - type: textarea
-    id: expected
-    attributes:
-      label: 期待した動作 / Expected behavior
   - type: input
     id: version
     attributes:
-      label: バージョン / Version
-      description: リリース番号またはコミット / Release or commit
-  - type: input
-    id: env
+      label: Version
+      description: The app version, or the commit if you built from source (`git rev-parse --short HEAD`).
+    validations:
+      required: true
+  - type: dropdown
+    id: where
     attributes:
-      label: 環境 / Environment
-      description: OS、ランタイム、使っている API（APIRouter / 公式 API など） / OS, runtime, API provider
+      label: Where you run it
+      options:
+        - Desktop app (macOS)
+        - Desktop app (Windows)
+        - Browser (frametell serve)
+        - Command line (frametell run)
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and voice provider
+      placeholder: e.g. Claude Sonnet via OpenRouter, Volcengine TTS
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Any error text, or the project's log. Please remove API keys first.
+      render: text

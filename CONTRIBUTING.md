@@ -1,41 +1,67 @@
-# コントリビューションガイド / Contributing
+# Contributing to Frametell
 
-doc2video への貢献を歓迎します。
+Thanks for helping. Bug reports, ideas, new styles and pull requests are all welcome.
 
-## 進め方
+## Before you start
 
-1. 大きな変更の前に Issue で相談してください（小さな修正はそのまま PR で OK です）
-2. リポジトリを fork して、トピックブランチで作業してください
-3. Pull Request を作成し、テンプレートに沿って変更内容を書いてください
-4. CI が通ること、レビューで承認されることがマージの条件です
+- **Found a bug?** Open an [issue](../../issues/new/choose) and include the steps to reproduce it. If the bug shows up in a film, include the project's log too. For security problems, see [SECURITY.md](SECURITY.md) and don't open a public issue.
+- **Planning a larger change?** Open an issue first so we can agree on the approach before you write the code.
+- **Just want to chat?** Join us on [Discord](https://discord.gg/GKz3McPPXx).
 
-## PR のタイトルとバージョン
+## Development setup
 
-- PR は squash merge します。PR のタイトルがそのままコミットメッセージになるので、[Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) の形で書いてください：`feat: ...`（機能追加）、`fix: ...`（バグ修正）、`docs: ...`、`refactor: ...`、`test: ...`、`ci: ...`、`chore: ...`
-- 互換性のない変更には `!` を付けてください（例：`feat!: 設定ファイルの形式を変更`）。PR 本文に移行方法も書いてください
-- ユーザーに見える変更は [CHANGELOG.md](CHANGELOG.md) の `[Unreleased]` に 1 行追加してください
-- バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従い、メンテナーがリリース時に決めます
+You need Node.js 22.19 or later, pnpm 10, and Chrome, Edge or Chromium installed. FFmpeg is bundled.
 
-## お願い
+```bash
+git clone https://github.com/sitor-ai/frametell.git && cd frametell
+pnpm install
+pnpm build
 
-- API キー、個人情報、社内情報をコミットしないでください。`.env` は `.gitignore` 済みです
-- 新しい依存ライブラリを追加する場合は、ライセンスを PR に書いてください
-- Issue・PR は日本語でも英語でも大丈夫です
+# start the studio in your browser
+node apps/cli/dist/cli.js serve
+```
 
-## ライセンス
+To make a film you need a key for a model provider and, for voiceover, an ElevenLabs or Volcengine TTS key. You can add them under Settings in the studio, or set them as environment variables (see the README).
 
-コントリビュートされたコードは、このリポジトリの [LICENSE](LICENSE) で公開されることに同意したものとみなします。
+Your projects, settings and keys are stored in `~/.frametell`. Nothing in that directory belongs in the repository.
 
----
+## The codebase
 
-## How to contribute
+| Package | What it does |
+|---|---|
+| `apps/cli` | The `frametell` command and the local HTTP server for the studio |
+| `apps/desktop` | The Electron desktop app |
+| `packages/ui` | The studio interface (React, Vite, Tailwind) |
+| `packages/core` | Projects, settings, runs and exports |
+| `packages/agent` | The director agent and its prompts |
+| `packages/engine` | The video engine: styles, components, checks and rendering |
+| `packages/models` | The model provider catalog |
+| `packages/voice` | Text-to-speech providers and voices |
 
-1. Open an issue before large changes (small fixes can go straight to a PR)
-2. Fork the repository and work on a topic branch
-3. Open a pull request and fill in the template
-4. CI must pass and a maintainer must approve before merge
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the pieces fit together.
 
-PRs are squash-merged, so write the PR title as a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) (`feat:`, `fix:`, `docs:`, ...; add `!` for breaking changes) and add a line to `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for user-visible changes. Versions follow [Semantic Versioning](https://semver.org/) and are set by maintainers at release time.
+## Before you open a pull request
 
-Never commit API keys, personal data, or private information. Issues and PRs are welcome in Japanese or English.
-By contributing, you agree that your contributions are licensed under the repository's [LICENSE](LICENSE).
+```bash
+pnpm build
+pnpm typecheck
+pnpm test
+```
+
+CI runs the same three commands on every pull request.
+
+- **Keep each pull request to one change.** Small pull requests get reviewed faster.
+- **Write the code like the code around it.** Match its naming, comment density and idioms.
+- **Interface text goes in both languages.** Strings live in `packages/ui/src/i18n/<locale>/`. Chinese is the source and English is typed against it, so a string missing from either one fails the build.
+- **Add a line to [CHANGELOG.md](CHANGELOG.md)** under `[Unreleased]` for anything a user would notice. Describe what changed for them, not how you changed it.
+- **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/), with the package as the scope, for example `fix(engine): …` or `feat(ui): …`.
+
+## License
+
+Frametell is licensed under the [AGPL-3.0](LICENSE).
+
+Before your first pull request can be merged, you'll be asked to accept our
+[Contributor License Agreement](CLA.md): a bot comments on the pull request, and you reply with one sentence. You do
+this once, and it covers all your later contributions. You keep the copyright in your work; the agreement lets Hangzhou
+Sitor Cloud Technology Co., Ltd. include it in Frametell and offer Frametell under other licenses as well, such as a
+commercial license.

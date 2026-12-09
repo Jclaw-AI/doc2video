@@ -1,163 +1,133 @@
 <p align="center">
-  <img src="docs/brand/hero.png" alt="doc2video — 資料・PPT・英語インタビューを、日本語ナレーションと字幕付きの動画に自動変換" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/readme/banner-en-dark.png">
+    <img alt="Frametell: tell stories, frame by frame. Turn your ideas and material into vivid explainer videos" src="docs/brand/readme/banner-en-light.png" width="100%">
+  </picture>
 </p>
-
-<p align="center"><b>資料・PPT・英語インタビューを、日本語ナレーションと字幕付きの動画に自動変換</b></p>
 
 <p align="center">
-  <a href="https://github.com/Jclaw-AI/doc2video/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Jclaw-AI/doc2video/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0A0D14&color=00D2FF"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
-  <a href="https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video"><img alt="Powered by APIRouter" src="https://img.shields.io/badge/Powered_by-APIRouter-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
-  <a href="https://jclawai.net"><img alt="JClawAI" src="https://img.shields.io/badge/JClawAI-open_source-00D2FF?style=for-the-badge&labelColor=0A0D14"></a>
+  <a href="https://github.com/sitor-ai/frametell/releases/latest"><img src="https://img.shields.io/badge/Download-macOS%20(Apple%20Silicon)-1C1917?logo=apple&logoColor=white" alt="Download Frametell for macOS (Apple Silicon)"></a>
 </p>
 
-<p align="center"><b>日本語</b> · <a href="README.en.md">English</a> · <a href="#クイックスタート">クイックスタート</a> · <a href="https://jclawai.net">jclawai.net</a></p>
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
+**Frametell** (帧言, *zhēn yán*) turns your ideas and your material into vivid explainer videos with pages that move. One sentence is enough to start ("explain the uncertainty principle"), or you can hand it notes, documents, PDFs, slides and images. A director agent first drafts a storyboard for you to sign off on. Then it writes the narration, voices it, draws each page and checks its own work. You get a 1080p video, with subtitles and publishing notes.
 
-## 特長
+It's built for knowledge creators who explain history, science, technology, investing, psychology or books, and who'd rather tell the story than learn video editing.
 
-- **資料から動画へ**：PowerPoint（.pptx）・Word（.docx）・PDF・Markdown・テキスト・画像を渡すと、AI が内容を読んでシーンに分け、日本語のナレーション原稿を書き、音声・字幕・スライド画面をつないだ MP4 を作ります。資料の中の図や画像も画面に出します。
-- **英語インタビューを日本語に吹き替え**：動画や音声を文字起こしして日本語に訳し、話者ごとに声を分けて吹き替えます。元の音声は日本語が入ると自動で小さくなり、日本語字幕と英語字幕（切り替え可能な字幕トラック、または焼き込み）を付けます。
-- **言語は設定で切り替え**：既定は日本語ですが、`--lang en` / `zh-Hans` / `ko` などで英語・中国語・韓国語の動画も作れます。
-- **API は差し替え自由**：LLM・音声合成・文字起こしは OpenAI 互換または Anthropic 互換の API で呼びます。既定の接続先は APIRouter ですが、`base_url` を変えれば公式 API や自前のサーバーにもつながります。
-- **キーなしでも全部の流れを試せる**：`--mock` では API を使わず、仮の文章と音で最後まで動きます。macOS なら `say` の日本語音声で、キーなしで本物の声の動画も作れます。
+## See it
 
-<p align="center"><img src="docs/screenshot.png" alt="サンプル資料から作った動画の 1 コマ" width="80%"></p>
+https://github.com/user-attachments/assets/99dd4dc5-2ed4-421d-bf4d-697acd553b59
 
-## クイックスタート
+One run in the desktop app, condensed to a minute: a question, a storyboard to sign off, narration, voice, five pages and the finished film (72 s, made in 12 min 52 s for $1.59).
 
-必要なもの：Python 3.10 以上、[FFmpeg](https://ffmpeg.org/)、日本語フォント（Linux は `fonts-noto-cjk`。macOS と Windows は標準のフォントを自動で使います）
+Two films Frametell made end to end in English: storyboard, narration, an ElevenLabs voice, every page and the render. Click a picture to watch (with sound).
 
-```bash
-git clone https://github.com/Jclaw-AI/doc2video.git
-cd doc2video
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e ".[web]"
+<table>
+  <tr>
+    <td width="50%"><a href="docs/media/sky-blue.mp4"><img src="docs/media/sky-blue.jpg" alt="Frames from Why is the sky blue, a chalkboard-style film about Rayleigh scattering"></a></td>
+    <td width="50%"><a href="docs/media/compound-interest.mp4"><img src="docs/media/compound-interest.jpg" alt="Frames from Why starting early matters, a warm illustrated film about compound interest"></a></td>
+  </tr>
+  <tr>
+    <td><b>Why is the sky blue?</b> · 87 s, <code>chalkboard</code>. Made from one sentence (“Why is the sky blue, and why are sunsets red?”) with Gemini.</td>
+    <td><b>Why starting early matters</b> · 72 s, <code>warm-story</code>. Compound interest, from one sentence, with Gemini.</td>
+  </tr>
+</table>
 
-# まずはキーなしで、同梱のサンプルから動画を 2 本作る（output/demo/ に出力）
-doc2video demo
+Frametell makes Chinese films just as well; see the <a href="README.zh-CN.md">Chinese README</a> for two of them.
 
-# API キーを設定して本番の動画を作る
-cp .env.example .env          # OPENAI_API_KEY などを書く
-doc2video doctor              # FFmpeg・フォント・API の設定を確認
-doc2video report slides.pptx
-```
+## Why Frametell
 
-Docker で Web 画面を使う場合：
+- **You approve the plan first.** Nothing gets drawn until you've signed off on the storyboard. If a page is wrong, point at it and say what to change.
+- **You can watch it work.** The agent says what it's doing and why, and the cost and time spent are on screen at every step.
+- **Stable results, fewer tokens.** The agent drives a mature video engine with styles, components, camera moves and quality checks. It doesn't generate video from scratch.
+- **Runs locally, with any model.** Your materials and API keys stay on your computer. It works with Anthropic, OpenAI, Google, DeepSeek, OpenRouter and other providers, or any OpenAI- or Anthropic-compatible endpoint.
 
-```bash
-cp .env.example .env
-docker compose up -d --build   # http://127.0.0.1:7860/
-```
+## How it works
 
-## 使い方
+1. **Idea or material.** Type what you want to explain, as one sentence or a page of thoughts, or drop in a document, PDF, slide deck, images or Markdown. Either is enough, and you can give it both.
+2. **Storyboard.** The director turns your idea or material into pages and story beats, and you approve or edit them.
+3. **Narration and voice.** It writes the script and voices it with ElevenLabs (or Volcengine TTS for Chinese).
+4. **Pages.** It draws every page in the style you chose and checks each one with lint and screenshots.
+5. **Film.** It runs a final check on the full video, then renders a 1080p MP4 with subtitles.
 
-### 資料から動画を作る
+Built-in styles: `warm-story`, `study`, `chalkboard`, `whiteboard`, `tech-dark`.
 
-```bash
-doc2video report 資料.pptx --style "ビジネス解説" --audience "新入社員"
-```
+## Edit it by hand
 
-`output/資料/` に次のファイルができます。
+The agent gets a film most of the way. What's left is usually small: a label in the wrong place, a typo, a colour that clashes, a line that shows up too late. Asking the AI again for that is slow and can change things you liked.
 
-| ファイル | 内容 |
-|---|---|
-| `video.mp4` | 完成した動画（1920×1080、字幕入り） |
-| `subtitles.ja.srt` | 字幕ファイル（YouTube などにそのまま上げられます） |
-| `plan.json` / `plan.md` | シーン構成とナレーション原稿 |
-| `narration.wav` | ナレーション音声 |
+So finished films open in an editor. Switch **Preview | Edit** on the workbench and click anything on the picture:
 
-原稿を直してから作り直したいときは、`--plan-only` で原稿だけ作り、`plan.json` を編集して `--plan` で渡します。LLM はもう一度呼ばれません。
+- **Move and resize** it by dragging.
+- **Change the text** in place, or **change its colour** from the film's own palette.
+- **Delete** it.
+- **Show it earlier or later** by dragging it on the timeline.
+- **Ask AI** about what you selected, when the change is bigger than a hand edit.
 
-```bash
-doc2video report 資料.pptx --plan-only -o output/資料
-# output/資料/plan.json を編集
-doc2video report 資料.pptx --plan output/資料/plan.json -o output/資料
-```
+Hand edits are a layer over the film the agent drew, so nothing is redrawn and they cost no tokens. Each save is a new version in the film's own git history; the **Versions** menu lists them and puts any one back.
 
-Markdown の中で `![説明](図.png)` と書いた画像は、その段落のシーンに表示されます。
+<p align="center"><img src="docs/media/editor.jpg" alt="The editor: layers on the left, the picture in the middle, the film on a timeline below" width="100%"></p>
 
-### インタビューを吹き替える
+## Get started
 
-```bash
-doc2video interview interview.mp4
-doc2video interview interview.mp4 --transcript interview.en.srt   # 手元の字幕を使う（文字起こしを省略）
-doc2video interview talk.m4a --no-original                        # 元の音声を消して吹き替えだけにする
-doc2video interview interview.mp4 --burn                          # 日英 2 段字幕を映像に焼き込む
-```
+### Download the app
 
-出力は `dubbed.ja.mp4`（日本語の音声と、日本語・英語の字幕トラック）、`subtitles.ja.srt`、`subtitles.en.srt`、`subtitles.bilingual.ass`、`segments.json`（訳文とタイミング）です。
+**macOS on Apple Silicon:** download the `.dmg` from the [latest release](https://github.com/sitor-ai/frametell/releases/latest), open it and drag Frametell into Applications. The app is signed and notarized by Apple. You also need Chrome, Edge or Chromium installed; Frametell uses it to draw and render the pages.
 
-- 字幕ファイルの各行が `Host: ...` のように話者名で始まっていれば、話者ごとに `DOC2VIDEO_TTS_VOICES` の声を順に割り当てます。
-- 訳文の音声が元の発話の長さに収まらないときは、まず少し速め（`DOC2VIDEO_MAX_DUB_SPEED` まで）、それでも長ければ LLM に短く言い換えさせます。
-- `--burn` には libass 付きの FFmpeg（`subtitles` フィルター）が必要です。ない場合は切り替え可能な字幕トラックとして入れます。
+When it opens, add a key for a model provider (Anthropic, OpenAI, Google, OpenRouter …) under Settings, and an [ElevenLabs](https://elevenlabs.io) key for the voiceover.
 
-> 吹き替えるのは、自分が権利を持っているか、許諾を得た動画だけにしてください。doc2video に動画をダウンロードする機能はありません。
+Windows and Intel Macs don't have an app yet. Until they do, run Frametell from source.
 
-### Web 画面
+### Run from source
+
+You need Node.js 22.19 or later, pnpm, and Chrome, Edge or Chromium installed. FFmpeg is bundled.
 
 ```bash
-doc2video serve            # http://127.0.0.1:7860/
-doc2video serve --mock     # キーなしで画面を試す
+git clone https://github.com/sitor-ai/frametell.git && cd frametell
+pnpm install && pnpm build
+
+export ANTHROPIC_API_KEY=...         # or OPENAI_API_KEY, GEMINI_API_KEY …
+export ELEVENLABS_API_KEY=...        # optional, for the voiceover (VOLCENGINE_TTS_API_KEY for Chinese voices)
+
+# Open the studio in your browser
+node apps/cli/dist/cli.js serve
+
+# Or make a video straight from the command line
+node apps/cli/dist/cli.js run notes.pdf --style warm-story --duration 60 --lang en
 ```
 
-ファイルを選んで「動画を作成」を押すと、進み具合が出て、できた動画と字幕をその場で再生・ダウンロードできます。認証はないので、自分の PC か信頼できるネットワークの中だけで使ってください。
+## Community
 
-## API の設定
+Questions, ideas and films you've made are all welcome. Come say hi on [Discord](https://discord.gg/GKz3McPPXx).
 
-`.env`（または環境変数）で接続先とモデルを選びます。全項目は [.env.example](.env.example) にあります。
+<p align="center">
+  <a href="https://discord.gg/GKz3McPPXx"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white" alt="Join Frametell on Discord"></a>
+</p>
 
-| 変数 | 既定値 | 説明 |
-|---|---|---|
-| `OPENAI_BASE_URL` / `OPENAI_API_KEY` | `https://apirouter.jp/v1` | OpenAI 互換 API。LLM・音声合成・文字起こしに使います |
-| `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY` | `https://apirouter.jp` | Anthropic 互換 API（`DOC2VIDEO_LLM_PROVIDER=anthropic` のとき） |
-| `DOC2VIDEO_TARGET_LANG` | `ja` | ナレーション・吹き替え・字幕の言語 |
-| `DOC2VIDEO_SOURCE_LANG` | `en` | インタビューの元の言語 |
-| `DOC2VIDEO_LLM_PROVIDER` / `DOC2VIDEO_LLM_MODEL` | `openai` / `gpt-4.1-mini` | 原稿と翻訳に使う LLM |
-| `DOC2VIDEO_TTS_PROVIDER` / `DOC2VIDEO_TTS_MODEL` | `openai` / `gpt-4o-mini-tts` | 音声合成（`openai`・`say`・`mock`） |
-| `DOC2VIDEO_TTS_VOICES` | `alloy` | 声。カンマ区切りで話者ごとに割り当て |
-| `DOC2VIDEO_STT_PROVIDER` / `DOC2VIDEO_STT_MODEL` | `openai` / `whisper-1` | 文字起こし（`/audio/transcriptions`） |
-| `DOC2VIDEO_TTS_BASE_URL`、`DOC2VIDEO_STT_BASE_URL` | （空） | 音声合成・文字起こしだけ別の接続先にする場合 |
+For bugs and feature requests, open an [issue](../../issues).
 
-おすすめは [APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video) です。1 つのキーで主要なモデルをまとめて使えます。もちろん各社の公式 API や、ほかの互換サービスもそのまま使えます。
+## Sponsors
 
-## しくみ
+<p align="center">
+  <a href="https://mozhenzhen.com/go/frametell"><img src="docs/brand/sponsors/frametell-mzz-en.png" alt="Mozhenzhen — Stop overpaying for AI" width="100%"></a>
+</p>
 
-```text
-資料 ─▶ テキストと図を取り出す ─▶ LLM がシーン構成と原稿 ─▶ シーンごとに音声合成
-     ─▶ 音声の長さに合わせて字幕を割り付け ─▶ スライド画面を描画 ─▶ FFmpeg で MP4
+🐼 Partner Pick: Stop overpaying for AI! Overpriced APIs? Fake models? Getting ripped off? Check Mozhenzhen before you buy:
 
-動画 ─▶ 文字起こし（または手元の字幕） ─▶ 文をまとめて LLM で翻訳 ─▶ 話者ごとの声で音声合成
-     ─▶ 元の発話の位置に合わせて配置（長ければ速める・言い換える）
-     ─▶ 元の音声を下げて重ねる ─▶ 日英字幕を付けて MP4
-```
+- 🏷️ Tired of overpaying for tokens? [Price Check] 2,000+ models · 350K+ listings. Compare official subscriptions, API relays, and pay-as-you-go rates side-by-side.
+- 🛡️ Worried about fake or nerfed models? [Verification] 5,000+ API relays · 100K verification reports. Check real developer reviews and audit model authenticity.
+- 🧭 Looking for reliable accounts or top-ups? [Account & Top-Up Directory] 1,200+ sellers · 20K+ products (accounts, top-ups, team seats) with upfront pricing, delivery speed, and warranty terms.
+- 🎁 Looking for free API credits? [Free Perks] Daily updated free tiers, promos, and community relay hubs you can claim anytime.
+- ⭐ Always Free · Mozhenzhen doesn't sell AI services, rankings are purely data-driven. Check now: [mozhenzhen.com/go/frametell](https://mozhenzhen.com/go/frametell)
 
-LLM が使えないとき（キーなし・`--mock`・エラー）は、資料の文章をそのまま見出しごとに区切って原稿にします。
+## License
 
-## 開発
+Frametell is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). You may use, modify and
+run it, including commercially. If you offer a modified version to others over a network, you must make your modified
+source available to them under the same license. For a commercial license without these obligations, email
+[contact@sitor.ai](mailto:contact@sitor.ai).
 
-```bash
-pip install -e ".[web,dev]"
-python -m pytest -q          # API キーもネットワークも不要
-python -m pyflakes doc2video tests
-```
-
-## コントリビュート
-
-Issue や Pull Request を歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
-質問や雑談は [JClawAI コミュニティ](https://jclawai.net) へどうぞ。
-
-## ライセンス
-
-[Apache-2.0](LICENSE)
-
----
-
-<a href="https://jclawai.net">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logotype-dark-bg.svg">
-    <img alt="JClawAI" src="docs/brand/logotype.svg" width="140">
-  </picture>
-</a>
-
-日本の AI ビルダーのための、オープンソースとコミュニティ。 Powered by [APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video).
+© 2026 [**Sitor AI**](https://sitor.ai)

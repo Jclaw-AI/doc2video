@@ -1,0 +1,37 @@
+{
+  "name": "@frametell/models",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Model catalog for Frametell: every Pi provider, plus Volcengine Ark and custom endpoints.",
+  "license": "AGPL-3.0-only",
+  "author": "Sitor Team (https://sitor.ai)",
+  "homepage": "https://github.com/sitor-ai/frametell#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sitor-ai/frametell.git",
+    "directory": "packages/models"
+  },
+  "bugs": {
+    "url": "https://github.com/sitor-ai/frametell/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "node --test dist/*.test.js"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.1.0"
+  }
+}

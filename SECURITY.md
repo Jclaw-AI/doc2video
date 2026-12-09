@@ -1,24 +1,25 @@
-# セキュリティポリシー / Security Policy
-
-## 脆弱性の報告
-
-脆弱性を見つけた場合は、公開の Issue には書かず、GitHub の
-[Private vulnerability reporting](https://github.com/Jclaw-AI/doc2video/security/advisories/new)
-からご報告ください。
-
-- 再現手順、影響範囲、該当バージョンをできるだけ書いてください
-- 受領の連絡は 5 営業日以内を目安にお送りします
-- 修正と公開のタイミングは報告者と相談して決めます
-
-API キーなどの秘密情報が誤って公開されているのを見つけた場合も、同じ窓口からお知らせください。
+# Security policy
 
 ## Reporting a vulnerability
 
-Please do not open a public issue. Report it privately through
-[GitHub private vulnerability reporting](https://github.com/Jclaw-AI/doc2video/security/advisories/new).
+Please **don't** report security problems in a public issue.
 
-- Include reproduction steps, impact, and affected versions where possible
-- We aim to acknowledge reports within 5 business days
-- We will agree on the fix and disclosure timeline with you
+Report them privately through GitHub instead: go to the repository's **Security** tab and choose **Report a vulnerability**. Include:
 
-The same channel applies if you find leaked secrets such as API keys.
+- what the problem is and what an attacker could do with it
+- the steps to reproduce it, or a proof of concept
+- the version or commit you tested
+
+We'll confirm we've received your report within 3 working days. We'll keep you updated while we fix it, and credit you in the release notes unless you'd rather we didn't.
+
+## Scope
+
+Frametell runs on your own computer. These issues matter most to us:
+
+- API keys or proxy passwords leaking out of `~/.frametell`, the settings panel or the logs
+- another website or another user on the same machine reaching the local studio server, which is protected by a token
+- material or a model's output making Frametell run commands or read files outside the project
+
+## Supported versions
+
+Frametell is in active development. Security fixes go into the latest release and `main` only.
