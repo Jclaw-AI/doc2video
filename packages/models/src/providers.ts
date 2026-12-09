@@ -27,7 +27,12 @@ export interface ProviderSpec {
   compat?: boolean;
 }
 
+/** APIRouter sign-up, with doc2video's referral code and UTM so the project can see where its users come from */
+export const APIROUTER_SIGNUP = 'https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=app&utm_campaign=doc2video';
+
 export const PROVIDERS: ProviderSpec[] = [
+  // the default: an OpenAI-compatible gateway (Claude, GPT, Gemini … behind one key); its models are listed from GET /models
+  { id: 'apirouter', site: APIROUTER_SIGNUP, name: 'APIRouter', group: 'recommended', blurb: 'Claude, GPT, Gemini and more with one key', keyUrl: APIROUTER_SIGNUP, keyHint: 'sk-…', protocol: 'openai', baseUrl: 'https://apirouter.jp/v1', compat: true },
   { id: 'anthropic', site: 'https://www.anthropic.com', name: 'Claude', group: 'recommended', blurb: 'The Anthropic API', keyUrl: 'https://console.anthropic.com/settings/keys', keyHint: 'sk-ant-…', protocol: 'anthropic', baseUrl: 'https://api.anthropic.com' },
   { id: 'openai', site: 'https://platform.openai.com', name: 'OpenAI', group: 'global', blurb: 'The OpenAI API', keyUrl: 'https://platform.openai.com/api-keys', keyHint: 'sk-…', protocol: 'openai', baseUrl: 'https://api.openai.com/v1' },
   { id: 'google', site: 'https://ai.google.dev', name: 'Gemini', group: 'global', blurb: 'Google AI Studio', keyUrl: 'https://aistudio.google.com/apikey', keyHint: 'AIza…', protocol: 'google', baseUrl: 'https://generativelanguage.googleapis.com/v1beta' },

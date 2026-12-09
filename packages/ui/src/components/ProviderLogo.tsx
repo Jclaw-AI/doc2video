@@ -23,8 +23,10 @@ const COLOR: Record<string, string> = {
   anthropic: claude, google: gemini, deepseek, zhipu, qwen, 'minimax-cn': minimax, siliconflow,
   'volcengine-ark': doubao, hunyuan, volcengine,
 };
-// drawn inline: one-colour marks, and Kimi, whose letter is drawn in the text colour beside its blue dot
-const MONO: Record<string, string> = { 'moonshotai-cn': kimi, openai, xai: grok, openrouter, xiaomi, ollama, elevenlabs };
+// APIRouter: a plain, generic routing mark of our own (one input fanning out to three), not any company's logo
+const apirouter = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><path d="M7.5 12H11"/><path d="M11 12c2.5 0 3-6 6.5-6"/><path d="M11 12h6.5"/><path d="M11 12c2.5 0 3 6 6.5 6"/><circle cx="19.5" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="19.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19.5" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>';
+// drawn inline: one-colour marks (and APIRouter's generic one), and Kimi, whose letter is drawn in the text colour beside its blue dot
+const MONO: Record<string, string> = { apirouter, 'moonshotai-cn': kimi, openai, xai: grok, openrouter, xiaomi, ollama, elevenlabs };
 
 export function ProviderLogo({ id, name, size = 20, className = '' }: { id: string; name?: string; size?: number; className?: string }) {
   const box = `inline-flex shrink-0 items-center justify-center ${className}`;

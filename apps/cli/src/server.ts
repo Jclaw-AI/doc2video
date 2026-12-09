@@ -49,7 +49,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
   app.use('*', async (c, next) => {
     const q = c.req.query('token');
     const ok = q === token || getCookie(c, 'fs_token') === token || c.req.header('x-studio-token') === token;
-    if (c.req.path.startsWith('/api') && !ok) return c.json({ error: tr('需要从 doc2video 打开的链接访问', 'Open the studio from the link doc2video printed') }, 401);
+    if (c.req.path.startsWith('/api') && !ok) return c.json({ error: tr('需要从 doc2video 打开的链接访问', 'Open the studio from the link doc2video printed', 'doc2video が表示したリンクからスタジオを開いてください') }, 401);
     await next();
     // handlers may return a raw Response (files, streams): attach the cookie to whatever went out
     if (q === token) c.res.headers.append('Set-Cookie', `fs_token=${token}; Path=/; HttpOnly; SameSite=Strict`);
@@ -64,7 +64,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
   app.get('/api/models', async (c) => c.json(await studio.models()));
   app.get('/api/voices', async (c) => c.json(await studio.voices()));
   app.post('/api/voices', async (c) => c.json(await studio.addVoice(await c.req.json())));
-  app.get('/api/voices/:provider/:id/preview', async (c) => sendFile(c, await studio.voicePreview(c.req.param('provider') as 'volcengine' | 'elevenlabs', c.req.param('id'))));
+  app.get('/api/voices/:provider/:id/preview', async (c) => sendFile(c, await studio.voicePreview(c.req.param('provider') as 'openai' | 'volcengine' | 'elevenlabs', c.req.param('id'))));
 
   app.get('/api/projects', (c) => c.json(studio.projects().map((p) => ({ ...p, previewBase: previewBase(p.id) }))));
   app.get('/api/projects/:id', (c) => c.json({ ...studio.project(c.req.param('id')), previewBase: previewBase(c.req.param('id')) }));
@@ -118,7 +118,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
   });
   app.post('/api/projects/:id/attach', async (c) => {
     const f = (await c.req.formData()).get('file');
-    if (!(f instanceof File)) throw new Error(tr('没有收到文件', 'No file received'));
+    if (!(f instanceof File)) throw new Error(tr('没有收到文件', 'No file received', 'ファイルを受け取れませんでした'));
     return c.json(await studio.attach(c.req.param('id'), f.name, new Uint8Array(await f.arrayBuffer())));
   });
 
@@ -129,7 +129,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
     const { base, source, did } = (await c.req.json().catch(() => ({}))) as { base?: unknown; source?: unknown; did?: unknown };
     if (typeof base !== 'string' || typeof source !== 'string') return c.json({ error: 'base and source' }, 400);
     const r = studio.putEditPage(c.req.param('id'), c.req.param('page'), base, source, did);
-    return 'stale' in r ? c.json({ error: tr('这一页刚改过，请重新读取', 'The page changed since: read it again'), base: r.stale }, 409) : c.json(r);
+    return 'stale' in r ? c.json({ error: tr('这一页刚改过，请重新读取', 'The page changed since: read it again', 'このページは変更されています。もう一度読み込んでください'), base: r.stale }, 409) : c.json(r);
   });
   app.post('/api/projects/:id/edit/save', async (c) => {
     const { label } = (await c.req.json().catch(() => ({}))) as { label?: unknown };
@@ -144,7 +144,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
   app.post('/api/projects/:id/assets', async (c) => {
     const form = await c.req.formData();
     const f = form.get('file'), thumb = form.get('thumb'), name = form.get('name'), note = form.get('note');
-    if (!(f instanceof File)) throw new Error(tr('没有收到文件', 'No file received'));
+    if (!(f instanceof File)) throw new Error(tr('没有收到文件', 'No file received', 'ファイルを受け取れませんでした'));
     return c.json(studio.addAsset(c.req.param('id'), {
       name: typeof name === 'string' && name.trim() ? name : f.name, data: new Uint8Array(await f.arrayBuffer()),
       ...(typeof note === 'string' ? { note } : {}), ...(thumb instanceof File && thumb.size ? { thumb: new Uint8Array(await thumb.arrayBuffer()) } : {}),
@@ -197,7 +197,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
     const rel = decodeURIComponent(c.req.path.slice(1));
     const pick = (r: string) => { const abs = path.resolve(UI_DIR, r); return abs.startsWith(UI_DIR) && fs.existsSync(abs) && fs.statSync(abs).isFile() ? abs : null; };
     const f = pick(rel) || pick('index.html');
-    return f ? sendFile(c, f) : c.text(tr('面板还没有构建：pnpm --filter @doc2video/ui build', 'The panel is not built yet: pnpm --filter @doc2video/ui build'), 503);
+    return f ? sendFile(c, f) : c.text(tr('面板还没有构建：pnpm --filter @doc2video/ui build', 'The panel is not built yet: pnpm --filter @doc2video/ui build', 'パネルがまだビルドされていません：pnpm --filter @doc2video/ui build'), 503);
   });
 
   return { app, token };

@@ -8,15 +8,17 @@ export type { Timeline, PageTiming, UserRef, Look, PageIssue, BrandBrief, BrandA
 import type { BrandBrief, Look } from '@doc2video/agent';
 export type RuntimeId = 'pi' | 'claude-agent-sdk' | 'codex';
 /** interface language; 'auto' follows the system */
-export type Locale = 'zh' | 'en';
+export type Locale = 'ja' | 'en' | 'zh';
+/** a narration service: OpenAI-compatible /audio/speech (APIRouter by default), Volcengine (Chinese), ElevenLabs */
+export type TtsProviderId = 'openai' | 'volcengine' | 'elevenlabs';
 export type LocalePref = 'auto' | Locale;
 export type RunStatus = 'idle' | 'running' | 'awaiting_approval' | 'done' | 'failed' | 'stopped';
-export interface VoiceChoice { provider: 'volcengine' | 'elevenlabs'; id: string; name?: string }
-export interface Voice { provider: 'volcengine' | 'elevenlabs'; id: string; name: string; gender?: 'female' | 'male'; lang?: string; previewUrl?: string; /** added by the user by its id (「我的音色」) */ mine?: boolean }
+export interface VoiceChoice { provider: TtsProviderId; id: string; name?: string }
+export interface Voice { provider: TtsProviderId; id: string; name: string; gender?: 'female' | 'male'; lang?: string; previewUrl?: string; /** added by the user by its id (「我的音色」) */ mine?: boolean }
 /** what Studio offers to narrate with, and which services have a key */
 export interface VoicesView {
   voices: Voice[];
-  configured: { volcengine: boolean; elevenlabs: boolean };
+  configured: Record<TtsProviderId, boolean>;
   /** a key is saved but its voices could not be listed: the key lacks the Voices permission (the default voices are
    * listed instead), the key is wrong, the service could not be reached, or something else; detail is the service's own words */
   problems?: { elevenlabs?: { problem: 'permission' | 'key' | 'network' | 'other'; detail: string } };
@@ -30,7 +32,7 @@ export interface StyleInfo {
   /** 'member': a paid plan draws in it (a hosted service) */
   tier?: 'free' | 'member';
   /** the name, one-line summary and pictures per interface language (a film in that language) */
-  i18n?: Partial<Record<'zh' | 'en', { name: string; summary: string; poster?: string; loop?: string }>>;
+  i18n?: Partial<Record<Locale, { name: string; summary: string; poster?: string; loop?: string }>>;
 }
 export interface EnvCheck { id: 'chrome' | 'ffmpeg' | 'git' | 'node'; ok: boolean; detail: string; fix?: string }
 
@@ -120,7 +122,7 @@ export interface PublicSettings {
   models: Record<string, string[]>;
   /** the proxy, password masked; '' when none */
   proxy: string;
-  tts: { volcengine: string; elevenlabs: string };
+  tts: Record<TtsProviderId, string>;
   /** the search engine in use ('' when none has a key) and each engine's keys, masked */
   search: { provider: SearchProviderId | '' } & Record<SearchProviderId, string>;
   /** voices the user added by id (「我的音色」) */
@@ -142,7 +144,7 @@ export interface SettingsPatch {
   custom?: CustomProviderConfig[];
   /** '' removes the proxy */
   proxy?: string;
-  tts?: { volcengine?: string; elevenlabs?: string };
+  tts?: Partial<Record<TtsProviderId, string>>;
   /** the search engine ('' to pick the first with a key) and keys ('' removes one; several comma-separated) */
   search?: Partial<{ provider: SearchProviderId | '' } & Record<SearchProviderId, string>>;
   /** 「我的音色」 renamed or with some removed (the whole list); a voice is added with addVoice, which checks it */

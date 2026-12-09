@@ -13,9 +13,9 @@ export function checkEnv(): Check[] {
   const git = gitSync(undefined, ['--version']);
   const [major, minor] = process.versions.node.split('.').map(Number);
   return [
-    { id: 'chrome', ok: !!chrome && fs.existsSync(chrome), detail: chrome || tr('没有找到 Chrome / Edge', 'Chrome / Edge not found'), fix: tr('安装 Google Chrome，或设置 CHROME_PATH 指向一个 Chromium 内核浏览器', 'Install Google Chrome, or point CHROME_PATH at a Chromium-based browser') },
-    { id: 'ffmpeg', ok: ff.status === 0, detail: ff.status === 0 ? ff.stdout.split('\n')[0] : tr('内置 ffmpeg 不可用', 'The bundled ffmpeg does not run'), fix: tr('重新安装doc2video，或设置 FFMPEG_PATH', 'Reinstall doc2video, or set FFMPEG_PATH') },
-    { id: 'git', ok: git.status === 0, detail: git.status === 0 ? git.stdout.trim() : tr('没有找到 git（撤销功能需要它）', 'git not found (undo needs it)'), fix: tr('安装 git：https://git-scm.com', 'Install git: https://git-scm.com') },
-    { id: 'node', ok: major > 22 || (major === 22 && minor >= 19), detail: `Node ${process.versions.node}`, fix: tr('升级到 Node 22.19 或更新版本', 'Upgrade to Node 22.19 or later') },
+    { id: 'chrome', ok: !!chrome && fs.existsSync(chrome), detail: chrome || tr('没有找到 Chrome / Edge', 'Chrome / Edge not found', 'Chrome / Edge が見つかりません'), fix: tr('安装 Google Chrome，或设置 CHROME_PATH 指向一个 Chromium 内核浏览器', 'Install Google Chrome, or point CHROME_PATH at a Chromium-based browser', 'Google Chrome をインストールするか、CHROME_PATH に Chromium 系ブラウザを指定してください') },
+    { id: 'ffmpeg', ok: ff.status === 0, detail: ff.status === 0 ? ff.stdout.split('\n')[0] : tr('内置 ffmpeg 不可用', 'The bundled ffmpeg does not run', '同梱の ffmpeg が動きません'), fix: tr('重新安装doc2video，或设置 FFMPEG_PATH', 'Reinstall doc2video, or set FFMPEG_PATH', 'doc2video を再インストールするか、FFMPEG_PATH を設定してください') },
+    { id: 'git', ok: git.status === 0, detail: git.status === 0 ? git.stdout.trim() : tr('没有找到 git（撤销功能需要它）', 'git not found (undo needs it)', 'git が見つかりません（元に戻す機能に必要です）'), fix: tr('安装 git：https://git-scm.com', 'Install git: https://git-scm.com', 'git をインストールしてください：https://git-scm.com') },
+    { id: 'node', ok: major > 22 || (major === 22 && minor >= 19), detail: `Node ${process.versions.node}`, fix: tr('升级到 Node 22.19 或更新版本', 'Upgrade to Node 22.19 or later', 'Node 22.19 以降にアップグレードしてください') },
   ];
 }

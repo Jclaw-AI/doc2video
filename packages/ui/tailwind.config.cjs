@@ -18,8 +18,9 @@ module.exports = {
         warn: { DEFAULT: v('warn'), soft: v('warn-soft') },
       },
       fontFamily: {
-        sans: ['"Inter Variable"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', '"Noto Sans SC"', '"Microsoft YaHei"', 'sans-serif'],
-        display: ['"Playfair Display"', '"Songti SC"', '"STSong"', '"Noto Serif SC"', '"Source Han Serif SC"', 'serif'],
+        // the CJK faces follow the interface language (src/index.css): Japanese glyphs in Japanese, Chinese ones in Chinese
+        sans: ['"Inter Variable"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'var(--fs-cjk-sans)', 'sans-serif'],
+        display: ['"Playfair Display"', 'var(--fs-cjk-serif)', 'serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       transitionTimingFunction: { out: 'cubic-bezier(0.16, 1, 0.3, 1)' },

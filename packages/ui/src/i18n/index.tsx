@@ -1,10 +1,11 @@
-// Interface language. Dictionaries live in i18n/<locale>/<namespace>.ts; Chinese is the source and every other locale
-// is typed against it. Components call useT(); plain helpers (run.ts, describe.ts) call t() directly, which reads the
+// Interface language (Japanese, English, Chinese). Dictionaries live in i18n/<locale>/<namespace>.ts; Chinese is the
+// type source and every other locale is typed against it, so a missing key fails the build. Components call useT(); plain helpers (run.ts, describe.ts) call t() directly, which reads the
 // same current locale, so they follow along when a component re-renders.
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Locale, LocalePref } from '@doc2video/core/types';
 import zh from './zh';
 import en from './en';
+import ja from './ja';
 
 export type { Locale, LocalePref };
 type Dict = typeof zh;
@@ -15,30 +16,35 @@ export type MessageKey = Key<Dict>;
 type At<T, K extends string> = K extends `${infer H}.${infer R}` ? (H extends keyof T ? At<T[H], R> : never) : K extends keyof T ? T[K] : never;
 type Vars<K extends MessageKey> = At<Dict, K> extends (v: infer V) => string ? [vars: V] : [vars?: Record<string, string | number>];
 
-const DICTS: Record<Locale, Dict> = { zh, en };
+const DICTS: Record<Locale, Dict> = { ja, en, zh };
+/** where a message missing in the current language is looked up next */
+const FALLBACK: Locale[] = ['en', 'zh'];
 const STORE = 'fs-locale';
 
-export const systemLocale = (): Locale => (/^zh/i.test(typeof navigator !== 'undefined' ? navigator.language : '') ? 'zh' : 'en');
+export const systemLocale = (): Locale => {
+  const lang = typeof navigator !== 'undefined' ? navigator.language : '';
+  return /^ja/i.test(lang) ? 'ja' : /^zh/i.test(lang) ? 'zh' : 'en';
+};
 export const resolve = (pref: LocalePref): Locale => (pref === 'auto' ? systemLocale() : pref);
 
 function stored(): LocalePref {
-  try { const v = localStorage.getItem(STORE); if (v === 'zh' || v === 'en') return v; } catch {}
+  try { const v = localStorage.getItem(STORE); if (v === 'ja' || v === 'zh' || v === 'en') return v; } catch {}
   return 'auto';
 }
 
 let current: Locale = resolve(stored());
-const apply = (l: Locale) => { current = l; if (typeof document !== 'undefined') document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; };
+const apply = (l: Locale) => { current = l; if (typeof document !== 'undefined') document.documentElement.lang = l === 'zh' ? 'zh-CN' : l; };
 apply(current);
 
 export const getLocale = () => current;
 /** BCP 47 tag for Intl (dates, numbers) */
-export const intlTag = () => (current === 'zh' ? 'zh-CN' : 'en-US');
+export const intlTag = () => (current === 'ja' ? 'ja-JP' : current === 'zh' ? 'zh-CN' : 'en-US');
 
 /** a message in the current language; "{name}" in a string is filled from vars, a function message is called with them */
 export function t<K extends MessageKey>(key: K, ...[vars]: Vars<K>): string {
-  let m: unknown = DICTS[current];
-  for (const part of (key as string).split('.')) m = (m as Record<string, unknown> | undefined)?.[part];
-  if (m === undefined) { m = DICTS.zh; for (const part of (key as string).split('.')) m = (m as Record<string, unknown> | undefined)?.[part]; }
+  const lookup = (l: Locale) => { let m: unknown = DICTS[l]; for (const part of (key as string).split('.')) m = (m as Record<string, unknown> | undefined)?.[part]; return m; };
+  let m = lookup(current);
+  for (const l of FALLBACK) if (m === undefined) m = lookup(l);
   if (typeof m === 'function') return (m as (v: unknown) => string)(vars);
   if (typeof m !== 'string') return key;
   return vars ? m.replace(/\{(\w+)\}/g, (s, k: string) => (k in (vars as object) ? String((vars as Record<string, unknown>)[k]) : s)) : m;

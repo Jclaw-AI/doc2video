@@ -244,18 +244,18 @@ export function kitGroups<T>(items: T[], n: number): T[][] {
 /** a refusal of the run's credential by a hosted service's gateway (taskRoutes / gateway: "not a valid task credential",
  *  "stale"; the egress: "no credential for this box"): the service's own trouble, never the user's key */
 const HOSTED_HICCUP = /not a valid task credential|no credential for this box|\b409\b[^\n]{0,40}"stale"/i;
-const HICCUP = { zh: '这是云端工作区的一次临时连接问题，和你的设置无关：点继续，会接着画这几页。', en: 'This was a brief connection problem inside the studio, not anything in your settings. Continue, and these pages are drawn again.' };
+const HICCUP = { zh: '这是云端工作区的一次临时连接问题，和你的设置无关：点继续，会接着画这几页。', en: 'This was a brief connection problem inside the studio, not anything in your settings. Continue, and these pages are drawn again.', ja: 'スタジオ内で一時的な接続の問題が起きました。設定の問題ではありません。「続ける」を押すと、これらのページを描き直します。' };
 /** a revised page whose code is as it was: the change never landed */
-const NOT_MADE = { zh: '这次没有改上：页面和改之前一样', en: 'The change was not made: the page is as it was' };
+const NOT_MADE = { zh: '这次没有改上：页面和改之前一样', en: 'The change was not made: the page is as it was', ja: '今回は変更できませんでした：ページは変更前のままです' };
 /** a model service's trouble behind a failure, in words the user can act on (none: the trouble is the page's own) */
-export function serviceTrouble(text: string): { zh: string; en: string } | undefined {
+export function serviceTrouble(text: string): { zh: string; en: string; ja: string } | undefined {
   // a hosted service's own credential for the run refused (its box's, not a key of the user's: they have none there),
   // seen 2026-10-28 during a redeploy of the boxes. Passing: the next try gets the box's current credential
   if (HOSTED_HICCUP.test(text)) return HICCUP;
-  if (/\b402\b|insufficient|balance|quota|credit|billing|余额|额度|欠费/i.test(text)) return { zh: '模型账户的余额或额度用完了：充值，或在设置里换一个 key，再点继续。', en: 'The model account is out of balance or quota. Top it up or use another key in Settings, then continue.' };
-  if (/\b40[13]\b|unauthori[sz]ed|invalid.{0,20}(api[ _-]?key|key|token)|authentication|forbidden/i.test(text)) return { zh: '模型的 key 无效或没有权限：在设置里检查 key，再点继续。', en: 'The model key is invalid or not allowed. Check it in Settings, then continue.' };
-  if (/\b(429|529|503)\b|rate.?limit|too many requests|overloaded|capacity|限流/i.test(text)) return { zh: '模型服务这会儿太忙，限流了：等几分钟再点继续。', en: 'The model service is busy and limiting requests. Wait a few minutes, then continue.' };
-  if (/fetch failed|ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|network error|terminated/i.test(text)) return { zh: '连不上模型服务：检查网络或代理，再点继续。', en: "Couldn't reach the model service. Check the network or proxy, then continue." };
+  if (/\b402\b|insufficient|balance|quota|credit|billing|余额|额度|欠费/i.test(text)) return { zh: '模型账户的余额或额度用完了：充值，或在设置里换一个 key，再点继续。', en: 'The model account is out of balance or quota. Top it up or use another key in Settings, then continue.', ja: 'モデルのアカウントの残高か利用枠がなくなりました。チャージするか設定で別のキーに替えてから、「続ける」を押してください。' };
+  if (/\b40[13]\b|unauthori[sz]ed|invalid.{0,20}(api[ _-]?key|key|token)|authentication|forbidden/i.test(text)) return { zh: '模型的 key 无效或没有权限：在设置里检查 key，再点继续。', en: 'The model key is invalid or not allowed. Check it in Settings, then continue.', ja: 'モデルのキーが無効か、権限がありません。設定でキーを確認してから、「続ける」を押してください。' };
+  if (/\b(429|529|503)\b|rate.?limit|too many requests|overloaded|capacity|限流/i.test(text)) return { zh: '模型服务这会儿太忙，限流了：等几分钟再点继续。', en: 'The model service is busy and limiting requests. Wait a few minutes, then continue.', ja: 'モデルのサービスが混み合っていて、リクエストが制限されています。数分待ってから「続ける」を押してください。' };
+  if (/fetch failed|ECONN|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|network error|terminated/i.test(text)) return { zh: '连不上模型服务：检查网络或代理，再点继续。', en: "Couldn't reach the model service. Check the network or proxy, then continue.", ja: 'モデルのサービスに接続できません。ネットワークかプロキシを確認してから、「続ける」を押してください。' };
   return undefined;
 }
 
@@ -449,19 +449,21 @@ export class Director {
   }
   get usage() { return this.state.usage; }
   /** what the user reads (notes, failures, the film's history), in the user's language */
-  /** a line the server writes to the user: in Chinese for a Chinese speaker, else in English */
-  private say(zh: string, en: string) { return this.replyLang() === 'zh' ? zh : en; }
+  /** a line the server writes to the user: in Chinese for a Chinese speaker, in Japanese for a Japanese one, else in
+   *  English */
+  private say(zh: string, en: string, ja: string) { const l = this.replyLang(); return /^zh(-|$)/i.test(l) ? zh : /^ja(-|$)/i.test(l) ? ja : en; }
   /** the film's language: what storyboard.json says once it is written (the planner's, from the user's own words, and
    *  changed when the user asks for another), else the brief's */
   filmLang(): string {
     try { const l = langTag(this.project.storyboard().lang); if (l) return l; } catch {}
-    return this.o.brief.lang ?? 'zh';
+    return this.o.brief.lang ?? 'ja';
   }
-  /** the language the director writes to the user in: theirs (what they last wrote in, told only as Chinese or not); a
-   *  film in another language than those two that took the language of their request most likely has theirs */
+  /** the language the director writes to the user in: theirs (what they last wrote in, told as Chinese, Japanese or
+   *  else English); a film in another language than Chinese or English that took the language of their request most
+   *  likely has theirs, unless they are known to write Chinese or Japanese */
   private replyLang(): string {
     const film = this.filmLang(), r = this.o.brief.replyLang;
-    return this.o.brief.langAuto && r !== 'zh' && film !== 'zh' && film !== 'en' ? film : (r ?? film);
+    return this.o.brief.langAuto && r !== 'zh' && r !== 'ja' && film !== 'zh' && film !== 'en' ? film : (r ?? film);
   }
 
   private emit(e: StudioEvent) {
@@ -589,24 +591,25 @@ export class Director {
       const out = await runResearch({
         dir: this.o.dir, runtime: r.runtime, web: r.web, sources: r.sources, search: r.search, brief: this.o.brief, limits: r.limits, signal: this.o.signal,
         onEvent: (event) => { this.emit({ type: 'agent', session: 'research', event }); if (event.type === 'turn') this.countTurn(event.usage, prices, r.runtime.model); },
-        onNote: (repo) => this.emit({ type: 'note', text: this.say(`正在下载代码仓库 ${repo}`, `Downloading the repository ${repo}`) }),
+        onNote: (repo) => this.emit({ type: 'note', text: this.say(`正在下载代码仓库 ${repo}`, `Downloading the repository ${repo}`, `コードリポジトリ ${repo} をダウンロードしています`) }),
       });
       fs.mkdirSync(this.project.file('materials'), { recursive: true });
       fs.writeFileSync(this.project.file('materials/research.md'), briefFile(out));
       this.state.research = 'done'; this.save();
       // committed: a host carries the project to another box from what was committed last, and research read again is
       // paid again
-      await this.commit(this.say('调研', 'Research'));
+      await this.commit(this.say('调研', 'Research', '調査'));
       const { searches, pages, folders } = out.read;
-      const detail = this.replyLang() !== 'zh'
-        ? [searches && `${searches} searches`, pages && `${pages} pages read`, folders && `${folders} folder${folders > 1 ? 's' : ''} read`, `${out.sources.length} sources`].filter(Boolean).join(', ')
-        : [searches && `搜索 ${searches} 次`, pages && `读了 ${pages} 个网页`, folders && `看了 ${folders} 个文件夹`, `引用 ${out.sources.length} 处来源`].filter(Boolean).join('，');
+      const detail = this.say(
+        [searches && `搜索 ${searches} 次`, pages && `读了 ${pages} 个网页`, folders && `看了 ${folders} 个文件夹`, `引用 ${out.sources.length} 处来源`].filter(Boolean).join('，'),
+        [searches && `${searches} searches`, pages && `${pages} pages read`, folders && `${folders} folder${folders > 1 ? 's' : ''} read`, `${out.sources.length} sources`].filter(Boolean).join(', '),
+        [searches && `検索 ${searches} 回`, pages && `Web ページ ${pages} 件を閲覧`, folders && `フォルダ ${folders} 個を確認`, `出典 ${out.sources.length} 件`].filter(Boolean).join('、'));
       this.emit({ type: 'stage', stage: 'research', status: 'done', detail });
     } catch (e) {
       if ((e as Error).name === 'AbortError' || this.o.signal?.aborted) throw e;
       this.state.research = 'failed'; this.save();
       this.emit({ type: 'stage', stage: 'research', status: 'failed', detail: (e as Error).message });
-      this.emit({ type: 'note', text: this.say('调研没有完成，先按现有的材料来做', 'The research did not finish; going ahead with what there is') });
+      this.emit({ type: 'note', text: this.say('调研没有完成，先按现有的材料来做', 'The research did not finish; going ahead with what there is', '調査が終わらなかったため、今ある資料で進めます') });
     }
   }
 
@@ -631,7 +634,7 @@ export class Director {
     this.afterTurn = (name) => {
       if (name !== 'planner' || !this.project.exists('storyboard.json')) return;
       const now = this.project.read('storyboard.json');
-      if (now !== draft) { draft = now; void this.commit(this.say('分镜（进行中）', 'Storyboard (in progress)')).catch(() => {}); }
+      if (now !== draft) { draft = now; void this.commit(this.say('分镜（进行中）', 'Storyboard (in progress)', '絵コンテ（作成中）')).catch(() => {}); }
     };
     let r = await this.send(s, carry
       ? storyboardResumed(begun) + ' ' + replyNote(this.replyLang(), this.filmLang())
@@ -639,7 +642,7 @@ export class Director {
     this.state.planner = s.ref; this.save();
     // a turn can end without the file (seen: a gateway answering a one-token "." mid-turn); ask once more, as for pages
     if (!this.project.exists('storyboard.json') && r.stopReason !== 'max_turns') r = await this.send(s, 'storyboard.json does not exist yet; write it, then stop and report. ' + replyNote(this.replyLang(), this.filmLang()), undefined, PLAN_THINKING);
-    if (!this.project.exists('storyboard.json')) this.fail('storyboard', this.say(`没有写出分镜：${r.error || r.text}`, `No storyboard was written: ${r.error || r.text}`));
+    if (!this.project.exists('storyboard.json')) this.fail('storyboard', this.say(`没有写出分镜：${r.error || r.text}`, `No storyboard was written: ${r.error || r.text}`, `絵コンテが作成されませんでした：${r.error || r.text}`));
     // the film's length is the server's to say (the page agents and the checks read it from here): a planner once raised
     // its own target from 1 minute to 2. Its language is the planner's, from the user's own words (langNote): a tag it
     // can't be read as falls back to the brief's
@@ -656,7 +659,7 @@ export class Director {
       r = await this.send(s, storyboardFixPrompt(issues, this.o.brief), undefined, PLAN_THINKING);
     }
     this.afterTurn = undefined;
-    await this.commit(this.say('分镜', 'Storyboard'));
+    await this.commit(this.say('分镜', 'Storyboard', '絵コンテ'));
     await s.close();
     const sb = this.project.storyboard();
     this.state.stage = 'approval'; this.save();
@@ -678,7 +681,7 @@ export class Director {
       // the planner rewrites script.js: put the server-owned fields back (a lost META.voice once rendered a silent film)
       this.serverMeta();
       check = await this.project.scriptCheck();
-      if (check.code) this.fail('script', this.say(`口播脚本有错：`, `The narration script has an error: `) + `${check.err || check.out} ${r.error ?? ''}`);
+      if (check.code) this.fail('script', this.say(`口播脚本有错：`, `The narration script has an error: `, `ナレーション原稿にエラーがあります：`) + `${check.err || check.out} ${r.error ?? ''}`);
       // the pages drawn are the narration's: a turn that ended before every storyboard page had its words made a
       // one-page film of an eight-page storyboard, green all the way. Ask for the rest; stop if they still don't come.
       const timeline = await this.project.timeline();
@@ -688,10 +691,10 @@ export class Director {
       // held to the length), and a rewrite to trim or fill it cost more than the film's own words (2026-10-29: ten
       // rounds of trimming a pasted script, ~100 credits)
       if (!missing.length) break;
-      if (ask === MAX.scriptFix) this.fail('script', this.say(`口播没有写完：分镜里的 ${missing.join('、')} 没有口播`, `The narration is unfinished: ${missing.join(', ')} of the storyboard ha${missing.length > 1 ? 've' : 's'} no narration`) + (r.error ? ` (${r.error})` : ''));
+      if (ask === MAX.scriptFix) this.fail('script', this.say(`口播没有写完：分镜里的 ${missing.join('、')} 没有口播`, `The narration is unfinished: ${missing.join(', ')} of the storyboard ha${missing.length > 1 ? 've' : 's'} no narration`, `ナレーションが未完成です：絵コンテの ${missing.join('、')} にナレーションがありません`) + (r.error ? ` (${r.error})` : ''));
       r = await this.send(s, `script.js has no narration for ${missing.join(', ')}: every page of storyboard.json needs its entry in PAGES, in the storyboard's order, with the same id. Add the missing pages and keep the ones already written, then run node engine/tools/script.mjs and stop. ` + replyNote(this.replyLang(), this.filmLang()), undefined, PLAN_THINKING);
     }
-    await this.commit(this.say('口播', 'Narration'));
+    await this.commit(this.say('口播', 'Narration', 'ナレーション'));
     // a style drawn in pictures plans its scenes now, against the narration's real lines
     if (this.pictureStyle()?.led) await this.planScenes(s);
     await s.close();
@@ -711,10 +714,10 @@ export class Director {
       let issues: string[];
       try { issues = pictureIssues(this.project.storyboard().look, ids, style, this.own(), cues); } catch (e) { issues = [`storyboard.json can't be read: ${(e as Error).message}`]; }
       if (!issues.length) break;
-      if (ask === 2) this.fail('script', this.say('画面没有排好：', 'The scenes were not planned: ') + issues.join('; '));
+      if (ask === 2) this.fail('script', this.say('画面没有排好：', 'The scenes were not planned: ', '画面の構成ができませんでした：') + issues.join('; '));
       await this.send(s, `The scenes in look.pictures still need fixing:\n- ${issues.join('\n- ')}\nFix them in storyboard.json and stop.`, undefined, PLAN_THINKING);
     }
-    await this.commit(this.say('按口播排好画面', 'Scenes planned from the narration'));
+    await this.commit(this.say('按口播排好画面', 'Scenes planned from the narration', 'ナレーションに合わせて画面を構成'));
   }
 
   /** a storyboard with more pages than the length the user chose holds (lengthBudget) */
@@ -923,7 +926,7 @@ export class Director {
       this.emit({ type: 'kit', status: 'failed' });
     }
     this.save();
-    await this.commit(this.say('本片组件', "This film's components"));
+    await this.commit(this.say('本片组件', "This film's components", 'この動画のコンポーネント'));
   }
 
   // ── this film's generated pictures (pictures.ts) ─────────────────────────────────────────────
@@ -1066,7 +1069,7 @@ export class Director {
     }
     this.state.pictures = 'done'; this.save();
     this.freezePictures();
-    await this.commit(this.say('本片配图', "This film's pictures"));
+    await this.commit(this.say('本片配图', "This film's pictures", 'この動画の画像'));
     return moved;
   }
 
@@ -1090,12 +1093,12 @@ export class Director {
     if (this.state.stage !== 'done' && this.state.firstPage !== 'waiting') return;
     const style = this.pictureStyle(), plan = this.planned();
     const p = plan.find((x) => x.id === id);
-    if (!style || !p) { this.emit({ type: 'note', text: this.say('这张配图已经不在分镜里了', 'That picture is no longer in the storyboard') }); return; }
+    if (!style || !p) { this.emit({ type: 'note', text: this.say('这张配图已经不在分镜里了', 'That picture is no longer in the storyboard', 'この画像はもう絵コンテにありません') }); return; }
     let moved = await this.drawAgain(p, plan, note);
     if (moved === undefined) return;
     // a design drawn again: the scenes drawn from it are drawn again too
     if (p.base) moved += await this.pictures();
-    await this.commit(this.say(`重画配图 ${id}`, `Picture ${id} drawn again`));
+    await this.commit(this.say(`重画配图 ${id}`, `Picture ${id} drawn again`, `画像 ${id} を描き直し`));
     if (this.state.stage === 'done') {
       if (moved) { this.state.exported = false; this.save(); }
       this.emit({ type: 'ready', duration: (await this.project.timeline()).duration });
@@ -1157,7 +1160,7 @@ export class Director {
     } catch { /* no plan file, or none named */ }
     const added = asked(this.project.storyboard().look) !== asked(before);
     if (!added && !named.length) return 0;
-    this.emit({ type: 'note', text: this.say('先画这次要用的配图', 'Drawing the pictures this change needs first') });
+    this.emit({ type: 'note', text: this.say('先画这次要用的配图', 'Drawing the pictures this change needs first', '先に今回の修正で使う画像を描きます') });
     if (added) await this.pictures();
     const plan = this.planned();
     let redrawn = 0;
@@ -1166,7 +1169,7 @@ export class Director {
     // a design drawn again: the scenes drawn from it are drawn again too
     if (design) await this.pictures();
     this.freezePictures();
-    await this.commit(this.say('照用户的意见重画配图', 'Pictures drawn again as the user asked'));
+    await this.commit(this.say('照用户的意见重画配图', 'Pictures drawn again as the user asked', 'ユーザーの指示どおりに画像を描き直し'));
     return redrawn;
   }
 
@@ -1191,12 +1194,12 @@ export class Director {
     this.state.stage = 'narrate'; this.save();
     if (!this.o.tts || !this.o.voice) {
       this.state.stage = 'pages'; this.save();
-      this.emit({ type: 'stage', stage: 'narrate', status: 'skipped', detail: this.say('这条视频不配音，按估算时长', 'No voice for this film; using estimated timing') });
+      this.emit({ type: 'stage', stage: 'narrate', status: 'skipped', detail: this.say('这条视频不配音，按估算时长', 'No voice for this film; using estimated timing', 'この動画はナレーションなしのため、推定の長さで進めます') });
       return;
     }
     this.serverMeta();
     const r = await narrate(this.o.dir, { tts: this.o.tts, voice: this.o.voice, signal: this.o.signal, child: childCmd, files: projectFiles, onProgress: (e) => this.emit({ type: 'narrate', ...e }) });
-    await this.commit(this.say('配音', 'Voice'));
+    await this.commit(this.say('配音', 'Voice', 'ナレーション音声'));
     this.state.stage = 'pages'; this.save();
     this.emit({ type: 'stage', stage: 'narrate', status: 'done', detail: `${r.duration.toFixed(1)}s${r.warnings.length ? '；' + r.warnings.join('；') : ''}` });
   }
@@ -1219,7 +1222,7 @@ export class Director {
     this.emit({ type: 'stage', stage: 'narrate', status: 'start' });
     this.serverMeta();
     const r = await narrate(this.o.dir, { tts: this.o.tts!, voice: this.o.voice, signal: this.o.signal, child: childCmd, files: projectFiles, onProgress: (e) => this.emit({ type: 'narrate', ...e }) });
-    await this.commit(lines ? this.say('改了台词，重新配音', 'Lines changed, narrated again') : this.say('换配音', 'New voice'));
+    await this.commit(lines ? this.say('改了台词，重新配音', 'Lines changed, narrated again', 'セリフを修正し、ナレーションを録り直し') : this.say('换配音', 'New voice', '声を変更'));
     this.state.exported = false; this.save();
     this.emit({ type: 'stage', stage: 'narrate', status: 'done', detail: `${r.duration.toFixed(1)}s${r.warnings.length ? '；' + r.warnings.join('；') : ''}` });
     if (this.state.stage === 'done') this.emit({ type: 'ready', duration: (await this.project.timeline()).duration });
@@ -1285,7 +1288,7 @@ export class Director {
     await this.kitChange(change);
     const file = (f: string) => (this.project.exists(f) ? this.project.read(f) : '');
     const script = file('script.js'), storyboard = file('storyboard.json'), look = this.project.storyboard().look;
-    this.emit({ type: 'note', text: this.say('收到，我先看看这条要改到哪些地方', 'Got it. Let me see what this changes in the film') });
+    this.emit({ type: 'note', text: this.say('收到，我先看看这条要改到哪些地方', 'Got it. Let me see what this changes in the film', '承知しました。動画のどこを直すか確認します') });
     const got = await this.planRevision(change, [id], id);
     await this.changePictures(look);
     const words = file('script.js') !== script, plan = file('storyboard.json') !== storyboard;
@@ -1296,15 +1299,15 @@ export class Director {
     if (words) {
       this.serverMeta();
       if (this.o.tts && this.o.voice) await narrate(this.o.dir, { tts: this.o.tts, voice: this.o.voice, signal: this.o.signal, child: childCmd, files: projectFiles });   // unchanged lines cost nothing
-      await this.commit(this.say('照用户的意见改口播', 'Narration changed as the user asked'));
-    } else if (plan) await this.commit(this.say('照用户的意见改分镜', 'Storyboard changed as the user asked'));
+      await this.commit(this.say('照用户的意见改口播', 'Narration changed as the user asked', 'ユーザーの指示どおりにナレーションを修正'));
+    } else if (plan) await this.commit(this.say('照用户的意见改分镜', 'Storyboard changed as the user asked', 'ユーザーの指示どおりに絵コンテを修正'));
     this.state.revision = { [first]: note ?? change };
     this.state.pages[first] = { ...this.state.pages[first], status: 'queued', rounds: 0, issues: [] }; this.save();
     this.emit({ type: 'note', text: words
-      ? this.say('改了口播和后面各页的安排，第一页照这个重画，后面的页也会照这个来', 'I changed the narration and the plan for the pages after it; redrawing the first page to match, and the rest will follow')
+      ? this.say('改了口播和后面各页的安排，第一页照这个重画，后面的页也会照这个来', 'I changed the narration and the plan for the pages after it; redrawing the first page to match, and the rest will follow', 'ナレーションと以降のページの構成を変更しました。まず1ページ目をこれに合わせて描き直し、以降のページもこれに合わせます')
       : plan
-      ? this.say('改了后面各页的安排，第一页照这个重画，后面的页也会照这个来', 'I changed the plan for the pages after it; redrawing the first page to match, and the rest will follow')
-      : this.say('照这个改第一页，后面的页也会照这个来', 'Changing the first page as you said; the pages after it will follow it too') });
+      ? this.say('改了后面各页的安排，第一页照这个重画，后面的页也会照这个来', 'I changed the plan for the pages after it; redrawing the first page to match, and the rest will follow', '以降のページの構成を変更しました。まず1ページ目をこれに合わせて描き直し、以降のページもこれに合わせます')
+      : this.say('照这个改第一页，后面的页也会照这个来', 'Changing the first page as you said; the pages after it will follow it too', 'ご指示どおり1ページ目を修正します。以降のページもこれに合わせます') });
   }
 
   /** the components a change at the first page reaches, as the decision model answers for each (one question each, in
@@ -1394,9 +1397,9 @@ export class Director {
     if (ok) this.emit({ type: 'kit', status: 'done', components: this.state.kit!.components, sheet });
     else {
       this.emit({ type: 'kit', status: 'done', components: this.state.kit!.components, detail: why.slice(0, 400) });
-      this.emit({ type: 'note', text: this.say(`组件没改成（${names.join('、')}），第一页会在页面里照你说的画`, `The components could not be changed (${names.join(', ')}); the first page makes the change itself`) });
+      this.emit({ type: 'note', text: this.say(`组件没改成（${names.join('、')}），第一页会在页面里照你说的画`, `The components could not be changed (${names.join(', ')}); the first page makes the change itself`, `コンポーネントを変更できませんでした（${names.join('、')}）。1ページ目の中でご指示どおりに描きます`) });
     }
-    await this.commit(this.say(`按你说的改组件：${names.join('、')}`, `Components changed as asked: ${names.join(', ')}`));
+    await this.commit(this.say(`按你说的改组件：${names.join('、')}`, `Components changed as asked: ${names.join(', ')}`, `ご指示どおりにコンポーネントを修正：${names.join('、')}`));
   }
 
   /** `hold`: only these pages, and the film stays at its pages after them (the first page, waiting for the user) */
@@ -1427,7 +1430,7 @@ export class Director {
     // a style drawn in pictures: its pages are written from the storyboard, no model draws them
     if (this.pictureStyle()?.led) {
       for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map((p) => this.ledPage(sb, p, tl)));
-      await this.commit(this.say('按分镜画好各页', 'Pages drawn from the storyboard'));
+      await this.commit(this.say('按分镜画好各页', 'Pages drawn from the storyboard', '絵コンテに沿って各ページを作成'));
       return this.pagesDone(only, o);
     }
     // a page that failed is drawn again on its own terms (redraw), never in the lane it failed in
@@ -1501,7 +1504,7 @@ export class Director {
     const bad = Object.entries(this.state.pages).filter(([id, s]) => s.status === 'failed' && (!o.hold || only?.includes(id)));
     const ids = bad.map(([id]) => id);
     if (o.hold && !bad.length) return;
-    this.emit({ type: 'stage', stage: 'pages', status: bad.length ? 'failed' : 'done', detail: bad.length ? this.say(`失败：${ids.join('、')}`, `Failed: ${ids.join(', ')}`) : undefined });
+    this.emit({ type: 'stage', stage: 'pages', status: bad.length ? 'failed' : 'done', detail: bad.length ? this.say(`失败：${ids.join('、')}`, `Failed: ${ids.join(', ')}`, `失敗：${ids.join('、')}`) : undefined });
     if (bad.length) throw new Error(this.notDrawn(bad));
     this.state.stage = 'review'; this.state.lanes = undefined; this.save();
   }
@@ -1514,15 +1517,15 @@ export class Director {
     const ids = bad.map(([id]) => id), byReason = new Map<string, string[]>();
     for (const [id, s] of bad) { const r = (s.issues[0]?.msg ?? '').split('\n')[0].slice(0, 240); byReason.set(r, [...(byReason.get(r) ?? []), id]); }
     // a hosted service's credential refused is said in words, not as its JSON
-    const reasons = [...byReason].map(([r, of]) => (byReason.size > 1 ? `${of.join(this.say('、', ', '))}: ` : '') + (HOSTED_HICCUP.test(r) ? this.say('连接中断', 'the connection dropped') : r || this.say('原因不明', 'no reason given')));
+    const reasons = [...byReason].map(([r, of]) => (byReason.size > 1 ? `${of.join(this.say('、', ', ', '、'))}: ` : '') + (HOSTED_HICCUP.test(r) ? this.say('连接中断', 'the connection dropped', '接続が切れました') : r || this.say('原因不明', 'no reason given', '原因不明')));
     const all = bad.map(([, s]) => s.issues.map((i) => i.msg).join(' ')).join(' ');
     const service = serviceTrouble(all);
     const again = bad.every(([, s]) => (s.failures ?? 0) >= 2);
-    const next = service ? this.say(service.zh, service.en)
-      : again ? this.say('这几页试了几次都没画成。可以在下面说说这几页想怎么画（比如“p16 画得简单些”），再点继续。', 'These pages failed more than once. Say below how they should look (say, "keep p16 simple"), then continue.')
-      : this.o.pages ? this.say('点继续，会换用更强的模型重画这几页。', 'Continue, and a stronger model draws these pages again.')
-      : this.say('点继续，会重画这几页。', 'Continue, and these pages are drawn again.');
-    return this.say(`这些页没有画出来：${ids.join('、')}。原因：${reasons.join('；')}\n${next}`, `These pages were not drawn: ${ids.join(', ')}. Why: ${reasons.join('; ')}\n${next}`);
+    const next = service ? this.say(service.zh, service.en, service.ja)
+      : again ? this.say('这几页试了几次都没画成。可以在下面说说这几页想怎么画（比如“p16 画得简单些”），再点继续。', 'These pages failed more than once. Say below how they should look (say, "keep p16 simple"), then continue.', 'これらのページは何度か試しても描けませんでした。どう描いてほしいかを下に書いて（例：「p16 はシンプルに」）、「続ける」を押してください。')
+      : this.o.pages ? this.say('点继续，会换用更强的模型重画这几页。', 'Continue, and a stronger model draws these pages again.', '「続ける」を押すと、より強いモデルでこれらのページを描き直します。')
+      : this.say('点继续，会重画这几页。', 'Continue, and these pages are drawn again.', '「続ける」を押すと、これらのページを描き直します。');
+    return this.say(`这些页没有画出来：${ids.join('、')}。原因：${reasons.join('；')}\n${next}`, `These pages were not drawn: ${ids.join(', ')}. Why: ${reasons.join('; ')}\n${next}`, `これらのページは描けませんでした：${ids.join('、')}。原因：${reasons.join(' / ')}\n${next}`);
   }
 
   private setPage(id: string, s: PageState, extra: { sheet?: string; thumb?: string; note?: string } = {}) {
@@ -1622,9 +1625,9 @@ export class Director {
       if (!was) {
         r = await this.send(s, next + pagePrompt(sb, id, t, this.filmLang(), this.replyLang(), !!fix, this.o.brief.brand, this.assetsOn(sb, id), picturePageNote(this.picturesOn(sb, id), this.pictureStyle())) + (fix ? revisionNote(id, fix, this.project.read(`pages/${id}.js`), this.state.firstPage === 'waiting') : added ? addedNote(this.state.revision![id]) : '') + directionsNote(this.directions(`page-${id}`)), this.picturesSeen(sb, id), PAGE_THINKING);
         if (!this.project.exists(`pages/${id}.js`)) r = await this.send(s, `pages/${id}.js does not exist yet; write it, then stop.`, undefined, PAGE_THINKING);
-        if (!this.project.exists(`pages/${id}.js`)) throw new Error(r.error || this.say('没有写出页面文件', 'No page file was written'));
+        if (!this.project.exists(`pages/${id}.js`)) throw new Error(r.error || this.say('没有写出页面文件', 'No page file was written', 'ページのファイルが作成されませんでした'));
         // the agent found nothing to change (already so, or nothing this page can do): it says why instead of searching
-        declined = unchanged() && flagOf(r) !== undefined ? flagOf(r)!.trim() || this.say(NOT_MADE.zh, NOT_MADE.en) : undefined;
+        declined = unchanged() && flagOf(r) !== undefined ? flagOf(r)!.trim() || this.say(NOT_MADE.zh, NOT_MADE.en, NOT_MADE.ja) : undefined;
         if (declined) { st.status = 'flagged'; st.issues = [{ from: 'agent', msg: declined }]; }
         else if (unchanged()) r = await this.send(s, `pages/${id}.js is exactly as it was: the change was not made${r.error ? ` (${r.error})` : ''}. Make it now with edit. If an edit failed, its old_string must be copied exactly from the current file; read the file first if unsure.`, undefined, PAGE_THINKING);
         // a revision's page: the agent's one sentence on what it changed, told to the user when the change is drawn
@@ -1632,7 +1635,7 @@ export class Director {
       }
       st.ref = s.ref;
       if (lane) lane.drawn = true;
-      if (!was) await this.commit(this.say(`${id}：初稿`, `${id}: first draft`));
+      if (!was) await this.commit(this.say(`${id}：初稿`, `${id}: first draft`, `${id}：初稿`));
       // Each round: the page is checked (lint and a contact sheet, one browser) and a reviewer that did not draw it looks
       // at the sheet. The page is done when the reviewer passes it and lint has no error; otherwise the problems go back
       // to its agent, and the page is checked again. `checked`: the page's code as it was at the last check, and
@@ -1663,7 +1666,7 @@ export class Director {
             const crash = crashText(c.crash, id);
             this.setPage(id, { ...st, issues: [{ from: 'run', kind: 'crash', msg: crash }] });
             r = await this.send(s, crashPrompt(id, crash) + this.unseen(`page-${id}`), undefined, PAGE_THINKING);
-            await this.commit(this.say(`${id}：修运行错误`, `${id}: fix a runtime error`));
+            await this.commit(this.say(`${id}：修运行错误`, `${id}: fix a runtime error`, `${id}：実行時エラーを修正`));
             continue;
           }
           this.setPage(id, { ...st, issues: issues.map(fromLint) }, { sheet: c.sheet });
@@ -1678,7 +1681,7 @@ export class Director {
           // past its own rounds, only what keeps the page from being drawn is asked for
           const extra = round >= checks;
           r = await this.send(s, on + fixPrompt(round, extra ? errors.filter((i) => BROKEN.includes(i.kind)) : errors, extra ? [] : problems, times, change) + this.unseen(`page-${id}`), [c.sheet], PAGE_THINKING);
-          await this.commit(this.say(`${id}：第 ${round} 轮修改`, `${id}: check round ${round}`));
+          await this.commit(this.say(`${id}：第 ${round} 轮修改`, `${id}: check round ${round}`, `${id}：${round} 回目の修正`));
           const reason = flagOf(r);
           if (reason !== undefined) { st.status = 'flagged'; st.issues = [{ from: 'agent', msg: reason }]; break; }
           // nothing changed this round: checking it again would show the same thing
@@ -1725,7 +1728,7 @@ export class Director {
     this.state.stage = 'review'; this.save();
     // a style drawn in pictures: its pages are written by rule, nothing for a reviewer to fix
     if (this.pictureStyle()?.led) {
-      this.emit({ type: 'stage', stage: 'review', status: 'skipped', detail: this.say('各页按分镜生成，无需检查', 'Pages are drawn from the storyboard: nothing to check') });
+      this.emit({ type: 'stage', stage: 'review', status: 'skipped', detail: this.say('各页按分镜生成，无需检查', 'Pages are drawn from the storyboard: nothing to check', '各ページは絵コンテどおりに作成したため、チェックは不要です') });
       return this.ready();
     }
     const defectsOnly = this.o.review === 'defects';
@@ -1736,7 +1739,7 @@ export class Director {
     // a page a change left as it was, with the agent's reason (already so, nothing to do there), is no defect to chase
     const flagged = defectsOnly ? [] : Object.entries(this.state.pages).filter(([id, s]) => s.status === 'flagged' && !this.unchanged.get(id)).map(([id, s]) => `${id} (${s.issues.map((i) => ('at' in i ? `${i.at.toFixed(1)}s: ` : '') + i.msg).join('; ')})`);
     if (!issues.length && !flagged.length) {
-      this.emit({ type: 'stage', stage: 'review', status: 'skipped', detail: this.say('全片检查通过，各页自检通过', 'The whole film passed its checks, and every page passed its own') });
+      this.emit({ type: 'stage', stage: 'review', status: 'skipped', detail: this.say('全片检查通过，各页自检通过', 'The whole film passed its checks, and every page passed its own', '動画全体のチェックに合格し、各ページのセルフチェックにも合格しました') });
       return this.ready();
     }
     const tl = await this.project.timeline();
@@ -1752,17 +1755,17 @@ export class Director {
       for (let round = 1; round <= (defectsOnly ? 1 : MAX.reviewRounds); round++) {
         await this.send(s, reviewPrompt(round === 1 ? issues : errorsOf(await this.project.lint()), flagged, this.replyLang()), [sheet]);
         // a round that changed nothing found nothing to change: another would see the same
-        if (!(await this.commit(this.say(`全片检查：第 ${round} 轮`, `Whole-film check: round ${round}`)))) break;
+        if (!(await this.commit(this.say(`全片检查：第 ${round} 轮`, `Whole-film check: round ${round}`, `全体チェック：${round} 回目`)))) break;
       }
     } catch (e) {
       if (!limit?.signal.aborted || this.o.signal?.aborted) throw e;
       timedOut = true;
-      await this.commit(this.say('全片检查：到时间了', 'Whole-film check: time limit'));
+      await this.commit(this.say('全片检查：到时间了', 'Whole-film check: time limit', '全体チェック：時間切れ'));
     } finally {
       clearTimeout(timer);
       await s.close();
     }
-    this.emit({ type: 'stage', stage: 'review', status: 'done', ...(timedOut ? { detail: this.say('全片检查到了时间上限，已保留改好的部分', 'The whole-film check reached its time limit; what it fixed is kept') } : {}) });
+    this.emit({ type: 'stage', stage: 'review', status: 'done', ...(timedOut ? { detail: this.say('全片检查到了时间上限，已保留改好的部分', 'The whole-film check reached its time limit; what it fixed is kept', '全体チェックが時間の上限に達しました。修正済みの部分は残しています') } : {}) });
     return this.ready();
   }
 
@@ -1779,11 +1782,11 @@ export class Director {
     this.emit({ type: 'stage', stage: 'render', status: 'start' });
     this.serverMeta();
     // a narrated film must carry its narration: check before spending minutes on frames
-    if (this.o.voice && !/\bvoice:\s*\{/.test(this.project.read('script.js'))) this.fail('render', this.say('口播脚本里丢了配音设置，已停止渲染', 'The narration script lost its voice settings; rendering stopped'));
+    if (this.o.voice && !/\bvoice:\s*\{/.test(this.project.read('script.js'))) this.fail('render', this.say('口播脚本里丢了配音设置，已停止渲染', 'The narration script lost its voice settings; rendering stopped', 'ナレーション原稿から音声の設定が消えたため、レンダリングを停止しました'));
     const out = await this.project.render({ workers: o.workers, signal: this.o.signal, onLine: (line) => { if (!/^\[(chunk|seg)-/.test(line)) this.emit({ type: 'render', line }); } })
       .catch((e: Error) => {
         // render.mjs draws a share again when its browser stops answering; a second stall ends the export, in words
-        if (/stopped answering twice/.test(e.message)) throw new Error(this.say('浏览器两次没有响应，导出停下了。再导出一次通常就好，已经画好的片段会直接用上', 'The browser stopped responding twice, so the export stopped. Exporting again usually works, and the parts already drawn are reused'));
+        if (/stopped answering twice/.test(e.message)) throw new Error(this.say('浏览器两次没有响应，导出停下了。再导出一次通常就好，已经画好的片段会直接用上', 'The browser stopped responding twice, so the export stopped. Exporting again usually works, and the parts already drawn are reused', 'ブラウザが2回応答しなかったため、書き出しを停止しました。もう一度書き出せばたいてい成功します。描き終わった部分はそのまま使います'));
         throw e;
       });
     // the film is made: a length ffmpeg can't read here (it couldn't start in this process) is the time line's, not a failed export
@@ -1820,7 +1823,7 @@ export class Director {
       };
       return { withSubs: copy(out.withSubs), noSubs: copy(out.noSubs) };
     } catch (e) {
-      this.emit({ type: 'error', message: this.say(`没能存到导出位置 ${dir}：${(e as Error).message}。片子还在项目里，可以直接下载`, `Couldn't save to the export folder ${dir}: ${(e as Error).message}. The film is still in the project and can be downloaded`) });
+      this.emit({ type: 'error', message: this.say(`没能存到导出位置 ${dir}：${(e as Error).message}。片子还在项目里，可以直接下载`, `Couldn't save to the export folder ${dir}: ${(e as Error).message}. The film is still in the project and can be downloaded`, `書き出し先 ${dir} に保存できませんでした：${(e as Error).message}。動画はプロジェクト内に残っているので、そのままダウンロードできます`) });
       return undefined;
     }
   }
@@ -1854,7 +1857,7 @@ export class Director {
     let plan: RevisionPlan | undefined = direct ? named.map((id) => ({ id, note: request })) : undefined;
     if (!plan) {
       // a question or thanks is answered, not looked into as a change
-      if (kind !== 'talk') this.emit({ type: 'note', text: this.say('收到，我先看看要改哪几页', 'Got it. Let me see which pages this touches') });
+      if (kind !== 'talk') this.emit({ type: 'note', text: this.say('收到，我先看看要改哪几页', 'Got it. Let me see which pages this touches', '承知しました。どのページを直すか確認します') });
       const got = await this.planRevision(request, named);
       if ('why' in got) this.fail('pages', got.why);
       plan = got.plan;
@@ -1884,7 +1887,7 @@ export class Director {
         this.state.change = undefined;
         return this.ready();
       }
-      this.emit({ type: 'note', text: this.say('只改了文字，画面不用重画', 'Only the words change; no page is redrawn') });
+      this.emit({ type: 'note', text: this.say('只改了文字，画面不用重画', 'Only the words change; no page is redrawn', '文字だけを変更します。画面は描き直しません') });
       this.serverMeta();
       if (this.o.tts && this.o.voice) await narrate(this.o.dir, { tts: this.o.tts, voice: this.o.voice, signal: this.o.signal, child: childCmd, files: projectFiles });
       this.state.exported = false; this.save();
@@ -1893,8 +1896,8 @@ export class Director {
       return;
     }
     const nums = ids.map(num);
-    const which = this.say(nums.map((n) => `第 ${n} 页`).join('、'), (nums.length > 1 ? 'pages ' : 'page ') + nums.join(', '));
-    this.emit({ type: 'note', text: direct ? this.say(`直接改${which}的画面，其余的保持不变`, `Changing the picture on ${which}; everything else stays as it is`) : this.say(`要重画${which}，其余的保持不变`, `Redrawing ${which}; everything else stays as it is`) });
+    const which = this.say(nums.map((n) => `第 ${n} 页`).join('、'), (nums.length > 1 ? 'pages ' : 'page ') + nums.join(', '), nums.map((n) => `${n} ページ目`).join('、'));
+    this.emit({ type: 'note', text: direct ? this.say(`直接改${which}的画面，其余的保持不变`, `Changing the picture on ${which}; everything else stays as it is`, `${which}の画面を直接修正します。ほかはそのままです`) : this.say(`要重画${which}，其余的保持不变`, `Redrawing ${which}; everything else stays as it is`, `${which}を描き直します。ほかはそのままです`) });
     this.serverMeta();
     if (this.o.tts && this.o.voice) await narrate(this.o.dir, { tts: this.o.tts, voice: this.o.voice, signal: this.o.signal, child: childCmd, files: projectFiles });   // cached pages cost nothing
     // a page whose plan says no more than its id is changed as the user asked
@@ -1908,9 +1911,9 @@ export class Director {
     this.state.revision = undefined; this.save();
     const tPages = Date.now();
     // pages the change never reached are said plainly, not left to a film that looks done: why, when the agent said
-    for (const [id, why] of this.unchanged) if (why) this.emit({ type: 'note', text: this.say(`第 ${num(id)} 页没有改：${why}`, `Page ${num(id)} was not changed: ${why}`) });
+    for (const [id, why] of this.unchanged) if (why) this.emit({ type: 'note', text: this.say(`第 ${num(id)} 页没有改：${why}`, `Page ${num(id)} was not changed: ${why}`, `${num(id)} ページ目は変更されませんでした：${why}`) });
     const missed = [...this.unchanged].filter(([, why]) => !why).map(([id]) => num(id));
-    if (missed.length) this.emit({ type: 'note', text: this.say(`${missed.map((n) => `第 ${n} 页`).join('、')}没有改上，画面还是原来的。换个说法再告诉我一次？`, `${missed.length > 1 ? 'Pages' : 'Page'} ${missed.join(', ')} did not change; the picture is as it was. Could you ask again in other words?`) });
+    if (missed.length) this.emit({ type: 'note', text: this.say(`${missed.map((n) => `第 ${n} 页`).join('、')}没有改上，画面还是原来的。换个说法再告诉我一次？`, `${missed.length > 1 ? 'Pages' : 'Page'} ${missed.join(', ')} did not change; the picture is as it was. Could you ask again in other words?`, `${missed.map((n) => `${n} ページ目`).join('、')}は変更されず、画面は元のままです。別の言い方でもう一度伝えていただけますか？`) });
     // where the time went, in one line, so a slow step is seen (and can be fixed) instead of only felt
     // what each redrawn page now shows differently, said once the film plays again: a change that looks alike at a
     // glance (a beat's timing, a label) is otherwise taken for no change at all
@@ -1919,10 +1922,10 @@ export class Director {
       return { id, n: num(id), ...(section ? { section } : {}), ...(what ? { what } : {}) };
     });
     this.changed.clear();
-    const sec = (ms: number) => this.say(`${Math.max(1, Math.round(ms / 1000))} 秒`, `${Math.max(1, Math.round(ms / 1000))} s`);
+    const sec = (ms: number) => this.say(`${Math.max(1, Math.round(ms / 1000))} 秒`, `${Math.max(1, Math.round(ms / 1000))} s`, `${Math.max(1, Math.round(ms / 1000))} 秒`);
     this.beforeReady = () => { if (revised.length) this.emit({ type: 'revised', pages: revised }); this.emit({ type: 'note', text: this.say(
       `这次改了 ${sec(Date.now() - t0)}：${direct ? '' : `想怎么改 ${sec(tPlan - t0)} · `}${tDraw - tPlan > 1500 ? `配音 ${sec(tDraw - tPlan)} · ` : ''}画和自检 ${sec(tPages - tDraw)} · 全片检查 ${sec(Date.now() - tPages)}`,
-      `This change took ${sec(Date.now() - t0)}: ${direct ? '' : `planning ${sec(tPlan - t0)} · `}${tDraw - tPlan > 1500 ? `voice ${sec(tDraw - tPlan)} · ` : ''}drawing and checks ${sec(tPages - tDraw)} · whole-film check ${sec(Date.now() - tPages)}`) }); };
+      `This change took ${sec(Date.now() - t0)}: ${direct ? '' : `planning ${sec(tPlan - t0)} · `}${tDraw - tPlan > 1500 ? `voice ${sec(tDraw - tPlan)} · ` : ''}drawing and checks ${sec(tPages - tDraw)} · whole-film check ${sec(Date.now() - tPages)}`, `今回の修正にかかった時間 ${sec(Date.now() - t0)}：${direct ? '' : `修正方針 ${sec(tPlan - t0)} · `}${tDraw - tPlan > 1500 ? `ナレーション ${sec(tDraw - tPlan)} · ` : ''}描画とセルフチェック ${sec(tPages - tDraw)} · 全体チェック ${sec(Date.now() - tPages)}`) }); };
     await this.review();
     this.unchanged.clear();
     this.state.change = undefined; this.save();
@@ -1986,9 +1989,9 @@ export class Director {
       got = read();
       if ('plan' in got) return got;
       const service = r.error ? serviceTrouble(r.error) : undefined;
-      return { why: service ? this.say(service.zh, service.en) : this.say(
+      return { why: service ? this.say(service.zh, service.en, service.ja) : this.say(
         '这次没能定下要怎么改，片子还是原来的样子。换个说法再说一次，最好说明是第几页、要改成什么样。',
-        "I couldn't work out how to make this change, so the film is as it was. Could you ask again in other words, saying which page and what it should become?") };
+        "I couldn't work out how to make this change, so the film is as it was. Could you ask again in other words, saying which page and what it should become?", '今回はどう直すか決められなかったため、動画は元のままです。何ページ目をどう変えたいかを添えて、別の言い方でもう一度伝えていただけますか？') };
     } finally {
       await s.close();
     }

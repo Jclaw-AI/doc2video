@@ -23,13 +23,13 @@ export function Crest({ size = 24, className = '' }: { size?: number; className?
   );
 }
 
-/** mark + name in the interface language: doc2video in Chinese, doc2video otherwise (never in capitals) */
+/** mark + name: the display cut in Chinese and Japanese, the sans cut in English (never in capitals) */
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   const { locale } = useT();
   return (
     <span className="inline-flex items-center gap-2">
       <Crest size={20} />
-      {!compact && (locale === 'zh'
+      {!compact && (locale !== 'en'
         ? <span className="font-display text-[17px] font-bold leading-none tracking-[0.06em] text-ink">doc2video</span>
         : <span className="text-[15px] font-semibold leading-none tracking-[-0.01em] text-ink">doc2video</span>)}
     </span>

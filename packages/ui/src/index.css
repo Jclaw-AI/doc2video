@@ -4,6 +4,15 @@
 @tailwind utilities;
 
 @layer base {
+  /* CJK faces by interface language (<html lang>), so kanji take Japanese shapes in Japanese and Chinese ones otherwise */
+  :root {
+    --fs-cjk-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, "PingFang SC", "Noto Sans SC", "Microsoft YaHei";
+    --fs-cjk-serif: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", "Songti SC", "Noto Serif SC", serif;
+  }
+  :root:lang(zh) {
+    --fs-cjk-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei";
+    --fs-cjk-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif;
+  }
   html, body, #root { height: 100%; }
   body {
     @apply bg-paper text-ink font-sans antialiased;

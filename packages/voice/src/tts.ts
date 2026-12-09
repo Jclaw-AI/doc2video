@@ -10,9 +10,10 @@ export interface SynthResult { audio: Buffer; words: WordTime[] }
 
 export interface SynthOptions {
   voice: string;
-  /** -50..100 (Volcengine speech_rate); ElevenLabs maps it onto speed */
+  /** -50..100 (Volcengine speech_rate); ElevenLabs and OpenAI map it onto speed */
   rate?: number;
-  /** a tone instruction in the voice's language, e.g. relaxed and sincere, like sharing a find with a friend (Volcengine only) */
+  /** a tone instruction in the voice's language, e.g. relaxed and sincere, like sharing a find with a friend
+   *  (Volcengine; OpenAI's gpt-4o-mini-tts reads it as `instructions`) */
   instruction?: string;
   pitch?: number;
   /** the language of the text (ISO 639-1: es, fr, fa…), so a short line is not taken for another (ElevenLabs only) */
@@ -21,7 +22,10 @@ export interface SynthOptions {
 }
 
 export interface TtsProvider {
-  readonly id: 'volcengine' | 'elevenlabs';
+  readonly id: 'openai' | 'volcengine' | 'elevenlabs';
+  /** 'estimated': the service gives no timestamps; the words' times are spread over the take by their length, so
+   *  narrate() asks for one take per cue (the cut between cues is then exact) */
+  readonly timestamps?: 'estimated';
   synth(text: string, opts: SynthOptions): Promise<SynthResult>;
 }
 
@@ -143,6 +147,103 @@ export function elevenLabsTts(apiKey: string, model = 'eleven_v4_turbo', endpoin
     }),
   };
 }
+
+/** the length of a WAV file's audio in seconds (its data chunk over its byte rate), undefined when it is not one */
+export function wavSeconds(b: Buffer): number | undefined {
+  if (b.length < 44 || b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WAVE') return undefined;
+  let byteRate = 0;
+  for (let i = 12; i + 8 <= b.length;) {
+    const id = b.toString('ascii', i, i + 4);
+    let size = b.readUInt32LE(i + 4);
+    if (id === 'fmt ') byteRate = b.readUInt32LE(i + 16);
+    if (id === 'data') {
+      // a streamed WAV may say 0 or 0xFFFFFFFF for its data size: the rest of the file is the data
+      if (!size || size === 0xffffffff || i + 8 + size > b.length) size = b.length - i - 8;
+      return byteRate ? size / byteRate : undefined;
+    }
+    i += 8 + size + (size & 1);
+  }
+  return undefined;
+}
+
+/** how long a character takes to say, relative to a letter: pauses at punctuation, little for a space */
+function weight(ch: string): number {
+  if (/\s/u.test(ch)) return 0.3;
+  if (/[。．.!?！？]/u.test(ch)) return 3;
+  if (/[、，,;；:：]/u.test(ch)) return 2;
+  if (/[\p{P}\p{S}]/u.test(ch)) return 0.5;
+  return 1;
+}
+
+/**
+ * Per-character times spread over a take of `seconds` by each character's weight, for a service that gives none: one
+ * entry per character (Array.from order), like ElevenLabs' character alignment. A little of each end is left as the
+ * take's own lead-in and tail.
+ */
+export function estimateWords(text: string, seconds: number): WordTime[] {
+  const chars = Array.from(text);
+  const total = chars.reduce((a, c) => a + weight(c), 0) || 1;
+  const lead = Math.min(0.1, seconds * 0.03), span = Math.max(0, seconds - lead - Math.min(0.15, seconds * 0.04));
+  let t = lead;
+  return chars.map((ch) => {
+    const d = (span * weight(ch)) / total;
+    const w = { word: ch, startTime: +t.toFixed(3), endTime: +(t + d).toFixed(3) };
+    t += d;
+    return w;
+  });
+}
+
+/** the OpenAI-compatible endpoint narration uses by default: APIRouter, one key for the models and the voice */
+export const OPENAI_TTS_BASE_URL = 'https://apirouter.jp/v1';
+export const OPENAI_TTS_MODEL = 'gpt-4o-mini-tts';
+
+/**
+ * An OpenAI-compatible text-to-speech endpoint (POST {base}/audio/speech): OpenAI itself, or a gateway such as
+ * APIRouter that serves the same API. gpt-4o-mini-tts speaks Japanese, English, Chinese and many more with the same
+ * voices, and takes a tone instruction. It returns no timestamps, so they are estimated (timestamps: 'estimated').
+ * Asks for WAV so the take's length is known without decoding it.
+ */
+export function openaiTts(apiKey: string, o: { baseUrl?: string; model?: string } = {}): TtsProvider {
+  const url = `${(o.baseUrl || OPENAI_TTS_BASE_URL).replace(/\/+$/, '')}/audio/speech`;
+  const model = o.model || OPENAI_TTS_MODEL;
+  return {
+    id: 'openai',
+    timestamps: 'estimated',
+    synth: (text, s) => retry(async () => {
+      const speed = Math.min(1.5, Math.max(0.6, 1 + (s.rate ?? 0) / 100));
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        // tts-1 and tts-1-hd refuse instructions; only gpt-4o-mini-tts (and later) take them
+        body: JSON.stringify({ model, voice: s.voice, input: text, response_format: 'wav', speed, ...(s.instruction && !/^tts-1/.test(model) ? { instructions: s.instruction } : {}) }),
+        signal: deadline(s.signal),
+      });
+      if (!res.ok) throw new Error(`OpenAI-compatible TTS ${res.status} ${(await res.text()).slice(0, 200)}`);
+      const audio = Buffer.from(await res.arrayBuffer());
+      const seconds = wavSeconds(audio);
+      if (!seconds) throw new Error(`OpenAI-compatible TTS returned no WAV audio (${res.headers.get('content-type') ?? 'no content type'}, ${audio.length} bytes)`);
+      return { audio, words: estimateWords(text, seconds) };
+    }),
+  };
+}
+
+/** gpt-4o-mini-tts's voices: every one speaks every language it knows, Japanese included. marin and cedar first: the
+ *  most natural of them */
+export const OPENAI_VOICES: Voice[] = [
+  { provider: 'openai', id: 'marin', name: 'Marin', gender: 'female' },
+  { provider: 'openai', id: 'cedar', name: 'Cedar', gender: 'male' },
+  { provider: 'openai', id: 'coral', name: 'Coral', gender: 'female' },
+  { provider: 'openai', id: 'ash', name: 'Ash', gender: 'male' },
+  { provider: 'openai', id: 'sage', name: 'Sage', gender: 'female' },
+  { provider: 'openai', id: 'ballad', name: 'Ballad', gender: 'male' },
+  { provider: 'openai', id: 'nova', name: 'Nova', gender: 'female' },
+  { provider: 'openai', id: 'onyx', name: 'Onyx', gender: 'male' },
+  { provider: 'openai', id: 'shimmer', name: 'Shimmer', gender: 'female' },
+  { provider: 'openai', id: 'echo', name: 'Echo', gender: 'male' },
+  { provider: 'openai', id: 'alloy', name: 'Alloy' },
+  { provider: 'openai', id: 'fable', name: 'Fable' },
+  { provider: 'openai', id: 'verse', name: 'Verse', gender: 'male' },
+];
 
 export interface Voice { provider: TtsProvider['id']; id: string; name: string; gender?: 'female' | 'male'; lang?: string; /** a hosted sample (ElevenLabs) */ previewUrl?: string; /** added by the user by its id (「我的音色」) */ mine?: boolean }
 

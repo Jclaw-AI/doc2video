@@ -20,6 +20,7 @@ export interface EditInfo {
 // A page's statements, words and the edits on it are worked out in the browser (./editSource.ts, acorn): the core never
 // parses a film's code, it stores the text it is sent.
 export type { ItemEdit, Op, PageInfo, StatementInfo as Statement } from './editSource';
+import type { Locale } from '@doc2video/core/types';
 import type { StatementInfo } from './editSource';
 export type At = NonNullable<StatementInfo['at']>;
 export type Literal = import('./editSource').PageInfo['literals'][number];
@@ -40,7 +41,7 @@ export interface StaleAnswer { error: string; base: string }
 export type VersionKind = 'edit' | string;
 export interface Version { n: number; kind: VersionKind; label: string | null; files?: number; bytes?: number; at: string }
 /** POST …/edit/save body (no label: the server makes one from the draft's `did`s, in `lang`) and answer */
-export interface SaveBody { label?: string; lang?: 'zh' | 'en' }
+export interface SaveBody { label?: string; lang?: Locale }
 export interface SaveAnswer { version: Version }
 /** GET /api/projects/:id/versions (newest first) */
 export interface VersionList { versions: Version[] }

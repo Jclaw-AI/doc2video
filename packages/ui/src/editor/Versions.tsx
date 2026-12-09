@@ -28,7 +28,7 @@ export function Versions({ id, blocked, onRestore }: { id: string; blocked: bool
     addEventListener('keydown', esc, true);
     return () => { removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc, true); };
   }, [open, read]);
-  const when = (at: string) => { try { return new Date(at).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return at; } };
+  const when = (at: string) => { try { return new Date(at).toLocaleString(lang === 'ja' ? 'ja-JP' : lang === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return at; } };
   return (
     <div className="cs-ed-versions" ref={wrap}>
       <button ref={btn} type="button" className="cs-ed-btn" aria-expanded={open} aria-controls={menu} onClick={() => setOpen((o) => !o)}>

@@ -34,8 +34,10 @@ const EDGE = 0.05, TAIL = 0.15, MAXPAUSE = 0.32, SIL_DB = -45;
 const text = (c: Cue) => (typeof c === 'string' ? c : c.t);
 const norm = (s: string) => s.replace(/[\s\p{P}\p{S}]/gu, '');
 // a cue without its own closing mark gets a comma, so the voice pauses but does not end the sentence (English gets ',')
-/** a line with no closing mark gets a comma: the Chinese one after Chinese (or Japanese), the plain one after any other */
-const withStop = (s: string) => (/[\p{P}]$/u.test(s.trim()) ? s.trim() : s.trim() + (/[\u3400-\u9fff\u3040-\u30ff]$/.test(s.trim()) ? '，' : ','));
+/** a line with no closing mark gets a comma: the Japanese one (、) in a Japanese film, the Chinese one after other
+ *  Chinese text, the plain one after any other */
+const withStop = (s: string, lang = 'zh') => (/[\p{P}]$/u.test(s.trim()) ? s.trim()
+  : s.trim() + (/[\u3400-\u9fff\u3040-\u30ff]$/.test(s.trim()) ? (lang === 'ja' ? '、' : '，') : ','));
 
 /** how a child is started: the command and environment that run `cmd argv` for the project in `dir` */
 export type ChildCmd = (dir: string, cmd: string, argv: string[]) => { cmd: string; argv: string[]; env: Record<string, string | undefined> };
@@ -198,10 +200,12 @@ export async function narrate(dir: string, opts: NarrateOptions): Promise<Narrat
   const en = !/^zh/.test(SCRIPT.META.lang ?? 'zh');
   // the film's language, told to the voice so a short line is read in it (es, not pt); its region (pt-BR) is the voice's own
   const lang = (SCRIPT.META.lang ?? 'zh').split('-')[0].toLowerCase();
-  const LEXICON: Record<string, string> = { ...(en ? { 'CLAUDE.md': 'claude dot md', 'AGENTS.md': 'agents dot md', 'README.md': 'readme dot md' } : { 'CLAUDE.md': 'claude 点 md', 'AGENTS.md': 'agents 点 md', 'README.md': 'readme 点 md' }), ...(V.lexicon || {}) };
+  // file names said the way the film's language says them (a Japanese voice reads ドット, never the Chinese 点)
+  const LEXICON: Record<string, string> = { ...(lang === 'ja' ? { 'CLAUDE.md': 'クロード ドット エムディー', 'AGENTS.md': 'エージェンツ ドット エムディー', 'README.md': 'リードミー ドット エムディー' } : en ? { 'CLAUDE.md': 'claude dot md', 'AGENTS.md': 'agents dot md', 'README.md': 'readme dot md' } : { 'CLAUDE.md': 'claude 点 md', 'AGENTS.md': 'agents 点 md', 'README.md': 'readme 点 md' }), ...(V.lexicon || {}) };
   const respell = (s: string) => Object.entries(LEXICON).reduce((a, [k, v]) => a.split(k).join(v), s);
   const spokenOf = (c: Cue) => respell((typeof c === 'object' && c.say) || text(c));
   const pages: Record<string, unknown>[][] = [];
+  const perCue = opts.tts.timestamps === 'estimated';
   let made = 0;
   for (const [pi, pg] of SCRIPT.PAGES.entries()) {
     if (opts.signal?.aborted) throw new DOMException('aborted', 'AbortError');
@@ -209,7 +213,8 @@ export async function narrate(dir: string, opts: NarrateOptions): Promise<Narrat
     const runs: { solo: NonNullable<Exclude<Cue, string>['solo']> | null; cues: Cue[]; idx: number[] }[] = [];
     pg.cues.forEach((c, ci) => {
       const solo = typeof c === 'object' && c.solo ? c.solo : null;
-      if (solo || !runs.length || runs.at(-1)!.solo) runs.push({ solo, cues: [], idx: [] });
+      // a service with no timestamps: one take per cue, so where one cue ends and the next begins is never a guess
+      if (solo || perCue || !runs.length || runs.at(-1)!.solo) runs.push({ solo, cues: [], idx: [] });
       runs.at(-1)!.cues.push(c); runs.at(-1)!.idx.push(ci);
       if (solo) runs.push({ solo: null, cues: [], idx: [] });
     });
@@ -219,7 +224,7 @@ export async function narrate(dir: string, opts: NarrateOptions): Promise<Narrat
       const spoken = run.cues.map(spokenOf);
       // sentences in a language written with spaces need one between them (¿Qué…, Était…, Что…); Chinese ones are joined
       // as they are (the same text as before, so the same cached audio)
-      const utter = spoken.map(withStop).reduce((a, x) => a + (a && /[,.;:!?]$/.test(a) && /^[\p{L}\p{N}"'“‘(¿¡«]/u.test(x) && !/^[\u3400-\u9fff\u3040-\u30ff]/.test(x) ? ' ' : '') + x, '');
+      const utter = spoken.map((x) => withStop(x, lang)).reduce((a, x) => a + (a && /[,.;:!?]$/.test(a) && /^[\p{L}\p{N}"'“‘(¿¡«]/u.test(x) && !/^[\u3400-\u9fff\u3040-\u30ff]/.test(x) ? ' ' : '') + x, '');
       const instruction = run.solo?.instruction ?? pg.instruction ?? V.instruction;
       const extra = { pitch: run.solo?.pitch ?? V.pitch, rate: run.solo?.rate ?? V.rate ?? 0 };
       const whole = !run.solo && run.cues.length === pg.cues.length;

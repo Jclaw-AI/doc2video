@@ -84,3 +84,38 @@ test('what the child prints is checked before it is used: page ids that name a p
     await assert.rejects(scriptData(dir, inf), /script\.js/, 'a length that is not finite');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a voice with no timestamps narrates a Japanese page one take per cue, with the Japanese comma, and times every line', async () => {
+  const dir = tmp('ft-perCue-');
+  const { narrate } = await import('./narrate.js');
+  const { estimateWords } = await import('./tts.js');
+  // a take: silence, a tone as long as the text, silence (so the cut finds its edges)
+  const take = (text: string) => {
+    const rate = 24000, sil = 0.2, tone = 0.12 * Array.from(text).length, n = Math.round((sil * 2 + tone) * rate);
+    const pcm = Buffer.alloc(n * 2);
+    for (let i = Math.round(sil * rate); i < Math.round((sil + tone) * rate); i++) pcm.writeInt16LE(Math.round(9000 * Math.sin(i / 8)), i * 2);
+    const head = Buffer.alloc(44);
+    head.write('RIFF', 0); head.writeUInt32LE(36 + pcm.length, 4); head.write('WAVEfmt ', 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
+    head.writeUInt32LE(rate, 24); head.writeUInt32LE(rate * 2, 28); head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write('data', 36); head.writeUInt32LE(pcm.length, 40);
+    return { audio: Buffer.concat([head, pcm]), words: estimateWords(text, sil * 2 + tone) };
+  };
+  const said: string[] = [];
+  const tts = { id: 'openai' as const, timestamps: 'estimated' as const, synth: async (text: string) => { said.push(text); return take(text); } };
+  const files = { write: (d: string, rel: string, data: string | Uint8Array) => { fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.writeFileSync(path.join(d, rel), data); }, read: (d: string, rel: string) => fs.readFileSync(path.join(d, rel)) };
+  try {
+    fs.writeFileSync(path.join(dir, 'script.js'), `SCRIPT = { META: { lang: 'ja', voice: { speaker: 'marin' } }, PAGES: [{ id: 'p01', cues: ['資料を読みます', '要点は三つです。', 'README.md を見ます'] }] };`);
+    const r = await narrate(dir, { tts, child: directChild, files });
+    assert.deepEqual(said, ['資料を読みます、', '要点は三つです。', 'リードミー ドット エムディー を見ます、']);
+    assert.equal(r.synthesized, 3);
+    const voice = fs.readFileSync(path.join(dir, 'voice.js'), 'utf8');
+    const v = JSON.parse(voice.slice(voice.indexOf('= ') + 2, voice.lastIndexOf(';'))) as { provider: string; pages: { t: string; d: number; k?: number[] }[][] };
+    assert.equal(v.provider, 'openai');
+    assert.deepEqual(v.pages[0].map((c) => c.t), ['資料を読みます', '要点は三つです。', 'README.md を見ます']);
+    for (const c of v.pages[0]) assert.ok(c.d > 0.5, `${c.t} has its own length`);
+    assert.equal(v.pages[0][0].k?.length, Array.from('資料を読みます').length, 'per-character onsets for a cue said as written');
+    // narrating again asks nothing: every take is cached
+    said.length = 0;
+    assert.equal((await narrate(dir, { tts, child: directChild, files })).synthesized, 0);
+    assert.equal(said.length, 0);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

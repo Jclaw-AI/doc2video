@@ -3,7 +3,7 @@ import { AudioLines, ChevronUp, Settings2 } from 'lucide-react';
 import { hosted, type ProjectView, type Voice } from '../lib/client';
 import { useVoices } from '../lib/hooks';
 import { useT } from '../i18n';
-import { VoiceList, usePreview } from './VoicePicker';
+import { VOICE_SERVICES, VoiceList, usePreview } from './VoicePicker';
 
 // This film's settings, from the composer: a field that names the narrator, opening a panel above it where any voice
 // can be heard and picked. Picking does not switch yet: it puts a 「换成…」 chip in the composer, and sending it has the
@@ -65,7 +65,7 @@ function Panel({ project, narrated, current, pending, onPick, onClose, openSetti
     if (current && !all.some((v) => v.provider === current.provider && v.id === current.id)) all.unshift({ provider: current.provider, id: current.id, name: current.name || current.id });
     return all;
   }, [voices.data, lang, current?.id]);
-  const unconfigured = voices.data && !hosted ? (['volcengine', 'elevenlabs'] as const).filter((x) => !voices.data!.configured[x]) : [];
+  const unconfigured = voices.data && !hosted ? VOICE_SERVICES.filter((x) => !voices.data!.configured[x]) : [];
 
   return (
     <div role="dialog" aria-label={t('conversation.film.title')} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}

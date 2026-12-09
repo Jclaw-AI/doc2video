@@ -19,6 +19,6 @@ export const STYLE_SWATCH: Record<string, string[]> = {
 
 /** a style's name, summary and pictures in the interface language: the panel's own translation, then the style's, then its own */
 export const styleLabel = (s: StyleInfo) => {
-  const own = s.i18n?.[getLocale() as 'zh' | 'en'];
+  const own = s.i18n?.[getLocale()] ?? s.i18n?.en;
   return { name: styleName(s.id) ?? own?.name ?? s.name, summary: styleSummary(s.id) ?? own?.summary ?? s.summary, poster: own?.poster ?? s.poster, loop: own?.loop ?? s.loop };
 };

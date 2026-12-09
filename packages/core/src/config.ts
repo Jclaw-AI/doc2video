@@ -7,7 +7,7 @@ import path from 'node:path';
 import type { CustomProviderConfig } from '@doc2video/models';
 import { SEARCH_PROVIDERS, searchProvider, type SearchProviderId, type SearchSettings } from '@doc2video/agent';
 import { maskProxy } from './net.js';
-import type { LocalePref, PublicSettings, RuntimeId, SettingsPatch, VoiceChoice } from './types.js';
+import type { LocalePref, PublicSettings, RuntimeId, SettingsPatch, TtsProviderId, VoiceChoice } from './types.js';
 import { tr } from './i18n.js';
 
 export const DATA_DIR = process.env.DOC2VIDEO_HOME || path.join(os.homedir(), '.doc2video');
@@ -26,9 +26,13 @@ export interface Config {
   models: Record<string, string[]>;
   /** HTTP proxy for every outbound request, e.g. http://127.0.0.1:7890 */
   proxy?: string;
-  tts: { volcengine?: string; elevenlabs?: string };
-  /** where the narration services are reached, when not at their own addresses (a host's gateway) */
-  ttsBaseUrls?: { volcengine?: string; elevenlabs?: string };
+  /** narration keys; an empty `openai` speaks with the APIRouter key (keys.apirouter) */
+  tts: Partial<Record<TtsProviderId, string>>;
+  /** where the narration services are reached, when not at their own addresses (a host's gateway; for `openai`, any
+   *  OpenAI-compatible endpoint instead of APIRouter) */
+  ttsBaseUrls?: Partial<Record<TtsProviderId, string>>;
+  /** the OpenAI-compatible speech model (default gpt-4o-mini-tts). Set in config.json */
+  ttsModels?: { openai?: string };
   /** web search for research before the storyboard: the engine and its keys (several keys: comma-separated, used in turn) */
   search: SearchSettings;
   /** an OpenAI-compatible image service (gpt-image-2 by default) for the generated pictures of a style that allows them;
@@ -61,7 +65,7 @@ export interface Config {
 
 const DEFAULTS: Config = {
   keys: {}, custom: [], baseUrls: {}, models: {}, tts: {}, search: {},
-  defaults: { runtime: 'pi', style: 'warm-story', durationSec: 60, subtitles: true, concurrency: 10, voice: { provider: 'volcengine', id: 'zh_male_yuanboxiaoshu_uranus_bigtts', name: '渊博小叔' } },
+  defaults: { runtime: 'pi', style: 'warm-story', durationSec: 60, subtitles: true, concurrency: 10, voice: { provider: 'openai', id: 'marin', name: 'Marin' } },
 };
 
 /** what a load is for: the run of one project, so a host can hand that run settings of its own (a key that only it
@@ -116,7 +120,7 @@ export function publicConfig(c: Config): PublicSettings {
     baseUrls: c.baseUrls,
     models: c.models,
     proxy: maskProxy(c.proxy),
-    tts: { volcengine: mask(c.tts.volcengine), elevenlabs: mask(c.tts.elevenlabs) },
+    tts: { openai: mask(c.tts.openai), volcengine: mask(c.tts.volcengine), elevenlabs: mask(c.tts.elevenlabs) },
     search: { provider: searchProvider(c.search) ?? '', ...Object.fromEntries(SEARCH_PROVIDERS.map((p) => [p, maskKeys(c.search?.[p])])) as Record<SearchProviderId, string> },
     myVoices: c.myVoices ?? [],
     locale: c.locale || 'auto',
@@ -130,7 +134,7 @@ export function publicConfig(c: Config): PublicSettings {
 export function patchConfig(c: Config, patch: SettingsPatch): Config {
   const next = structuredClone(c);
   for (const [k, v] of Object.entries(patch.keys || {})) { if (v) next.keys[k] = v.trim(); else delete next.keys[k]; }
-  for (const [k, v] of Object.entries(patch.tts || {}) as [keyof Config['tts'], string][]) { if (v) next.tts[k] = v.trim(); else delete next.tts[k]; }
+  for (const [k, v] of Object.entries(patch.tts || {}) as [TtsProviderId, string][]) { if (!['openai', 'volcengine', 'elevenlabs'].includes(k)) continue; if (v) next.tts[k] = v.trim(); else delete next.tts[k]; }
   for (const [k, v] of Object.entries(patch.search || {})) {
     if (k === 'provider') { if (v && SEARCH_PROVIDERS.includes(v as SearchProviderId)) next.search.provider = v as SearchProviderId; else delete next.search.provider; }
     else if (SEARCH_PROVIDERS.includes(k as SearchProviderId)) { const keys = (v ?? '').split(',').map((x) => x.trim()).filter(Boolean).join(','); if (keys) next.search[k as SearchProviderId] = keys; else delete next.search[k as SearchProviderId]; }
@@ -142,20 +146,20 @@ export function patchConfig(c: Config, patch: SettingsPatch): Config {
   }
   if (patch.proxy !== undefined) {
     const p = patch.proxy.trim();
-    if (p && !/^https?:\/\/[^/\s]+\/?$/.test(p)) throw new Error(tr('代理地址要写成 http://主机:端口，例如 http://127.0.0.1:7890', 'Write the proxy as http://host:port, e.g. http://127.0.0.1:7890'));
+    if (p && !/^https?:\/\/[^/\s]+\/?$/.test(p)) throw new Error(tr('代理地址要写成 http://主机:端口，例如 http://127.0.0.1:7890', 'Write the proxy as http://host:port, e.g. http://127.0.0.1:7890', 'プロキシは http://ホスト:ポート の形式で入力してください（例：http://127.0.0.1:7890）'));
     // the panel only ever sees the password masked: an edit that kept the mask keeps the saved password
     const keep = (u: string) => { try { const n = new URL(u); if (n.password === encodeURIComponent('••••') && c.proxy) { n.password = new URL(c.proxy).password; return n.toString(); } } catch {} return u; };
     if (p) next.proxy = keep(p).replace(/\/$/, ''); else delete next.proxy;
   }
-  for (const [k, v] of Object.entries(patch.baseUrls || {})) if (v.trim() && !/^https?:\/\//.test(v.trim())) throw new Error(tr(`${k} 的请求地址要以 http:// 或 https:// 开头`, `The ${k} address must start with http:// or https://`));
+  for (const [k, v] of Object.entries(patch.baseUrls || {})) if (v.trim() && !/^https?:\/\//.test(v.trim())) throw new Error(tr(`${k} 的请求地址要以 http:// 或 https:// 开头`, `The ${k} address must start with http:// or https://`, `${k} のアドレスは http:// または https:// で始めてください`));
   if (patch.preferences !== undefined) {
     const p = patch.preferences.replace(/\r\n?/g, '\n').trim();
-    if (p.length > MAX_PREFERENCES) throw new Error(tr(`创作偏好最多 ${MAX_PREFERENCES} 个字`, `Preferences can be at most ${MAX_PREFERENCES} characters`));
+    if (p.length > MAX_PREFERENCES) throw new Error(tr(`创作偏好最多 ${MAX_PREFERENCES} 个字`, `Preferences can be at most ${MAX_PREFERENCES} characters`, `制作の好みは ${MAX_PREFERENCES} 文字までです`));
     if (p) next.preferences = p; else delete next.preferences;
   }
   if (patch.exportDir !== undefined) {
     const d = patch.exportDir.trim().replace(/^~(?=$|[\\/])/, os.homedir());
-    if (d && !path.isAbsolute(d)) throw new Error(tr('导出位置要写完整路径，例如 ~/Movies/doc2video', 'Write the export folder as a full path, e.g. ~/Movies/doc2video'));
+    if (d && !path.isAbsolute(d)) throw new Error(tr('导出位置要写完整路径，例如 ~/Movies/doc2video', 'Write the export folder as a full path, e.g. ~/Movies/doc2video', '書き出し先はフルパスで入力してください（例：~/Movies/doc2video）'));
     if (d) next.exportDir = path.resolve(d); else delete next.exportDir;
   }
   if (patch.locale) { if (patch.locale === 'auto') delete next.locale; else next.locale = patch.locale; }
@@ -163,7 +167,7 @@ export function patchConfig(c: Config, patch: SettingsPatch): Config {
     // the user's own endpoints: each a name, a protocol and an http(s) address; ids are Studio's own (custom-…)
     for (const c of patch.custom) {
       if (!/^custom-[a-z0-9-]{1,40}$/.test(c.id) || !c.name?.trim() || !['openai', 'anthropic'].includes(c.protocol) || !/^https?:\/\/\S+$/.test(c.baseUrl || '')) {
-        throw new Error(tr(`自定义服务商「${c.name || c.id}」的名称、协议或地址不对`, `The custom provider "${c.name || c.id}" needs a name, a protocol and an http(s) address`));
+        throw new Error(tr(`自定义服务商「${c.name || c.id}」的名称、协议或地址不对`, `The custom provider "${c.name || c.id}" needs a name, a protocol and an http(s) address`, `カスタムプロバイダー「${c.name || c.id}」の名前、プロトコル、またはアドレスが正しくありません`));
       }
     }
     next.custom = patch.custom.map((c) => ({ id: c.id, name: c.name.trim(), protocol: c.protocol, baseUrl: c.baseUrl.trim().replace(/\/+$/, ''), models: c.models || [], discover: c.protocol === 'openai' }));

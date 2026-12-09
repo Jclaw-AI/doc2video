@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createCatalog, PROVIDERS, type ProviderSpec } from '@doc2video/models';
-import { bundledSample, ELEVENLABS_DEFAULT_VOICES, ElevenLabsError, elevenLabsTts, listElevenLabsVoices, volcengineTts, VoiceNotFound, VOLCENGINE_VOICES } from '@doc2video/voice';
+import { bundledSample, ELEVENLABS_DEFAULT_VOICES, ElevenLabsError, listElevenLabsVoices, OPENAI_VOICES, VoiceNotFound, VOLCENGINE_VOICES } from '@doc2video/voice';
+import { narratorTone, previewLine, ttsConfigured, ttsFor, ttsKey } from './tts.js';
 import { BRAND_DIR, Project, STYLES, cleanBrand, cleanCredits, cleanLook, openProjectFile, writeIn, type OpenFile, type Renderer, type Timeline } from '@doc2video/agent';
 import { linkProject } from '@doc2video/engine/tools/project.mjs';
 import { DATA_DIR, configFile, patchConfig, publicConfig, type ConfigStore } from './config.js';
@@ -13,8 +14,8 @@ import { applyProxy } from './net.js';
 import { attach, cleanRefs } from './refs.js';
 import { addAsset, listAssets, prepareAsset, removeAsset, updateAsset, type NewUserAsset } from './assets.js';
 import { USER_ASSETS_MAX, type UserAsset } from '@doc2video/agent';
-import type { UserRef, EnvCheck, LoggedEvent, ModelInfo, NewProjectInput, ProjectMeta, ProjectSummary, PublicSettings, SettingsPatch, StyleInfo, Voice, VoicesView } from './types.js';
-import { resolveLocale, tr } from './i18n.js';
+import type { TtsProviderId, UserRef, EnvCheck, LoggedEvent, ModelInfo, NewProjectInput, ProjectMeta, ProjectSummary, PublicSettings, SettingsPatch, StyleInfo, Voice, VoicesView } from './types.js';
+import { asLocale, resolveLocale, tr } from './i18n.js';
 import { EditRefused, commitVersion, draftPages, dropDraft, editFile, editMessage, filmPages, listVersions, pageView, putPage, restoreVersion, saveDraft, type FilmVersion, type PageSource } from './edit.js';
 
 export interface MaterialFile { name: string; data: Uint8Array }
@@ -135,7 +136,8 @@ export class Studio {
     // the user's own voices first, then the built-in ones, listed without a key: their samples ship with Studio, so
     // they can be heard before connecting
     const mine: Voice[] = (cfg.myVoices ?? []).map((v) => ({ provider: v.provider, id: v.id, name: v.name || v.id, mine: true }));
-    const voices: Voice[] = [...mine, ...VOLCENGINE_VOICES.filter((v) => !mine.some((m) => m.id === v.id))];
+    // the OpenAI-compatible voices first: they speak Japanese, English and Chinese alike with the APIRouter key
+    const voices: Voice[] = [...mine, ...OPENAI_VOICES, ...VOLCENGINE_VOICES.filter((v) => !mine.some((m) => m.id === v.id))];
     let problems: VoicesView['problems'];
     if (cfg.tts.elevenlabs) {
       try { voices.push(...(await elevenLabsVoices(cfg.tts.elevenlabs))); } catch (e) {
@@ -145,7 +147,7 @@ export class Studio {
         if (problem === 'permission') voices.push(...ELEVENLABS_DEFAULT_VOICES);
       }
     }
-    return { voices, configured: { volcengine: !!cfg.tts.volcengine, elevenlabs: !!cfg.tts.elevenlabs }, ...(problems && { problems }) };
+    return { voices, configured: ttsConfigured(cfg), ...(problems && { problems }) };
   }
 
   /**
@@ -153,19 +155,20 @@ export class Studio {
    * the user's key and kept on this machine (the same sentence for every voice, so they compare fairly). Returns the
    * mp3 path; ElevenLabs voices also carry a hosted previewUrl.
    */
-  async voicePreview(provider: 'volcengine' | 'elevenlabs', id: string): Promise<string> {
-    if (!/^[\w.-]+$/.test(id)) throw new Error(tr('音色 id 不合法', 'Invalid voice id'));
+  async voicePreview(provider: TtsProviderId, id: string): Promise<string> {
+    if (!/^[\w.-]+$/.test(id) || !['openai', 'volcengine', 'elevenlabs'].includes(provider)) throw new Error(tr('音色 id 不合法', 'Invalid voice id', '声の ID が正しくありません'));
     const shipped = provider === 'volcengine' ? bundledSample(id) : undefined;
     if (shipped) return shipped;
+    // a multilingual voice is heard in the interface's language (a Volcengine voice speaks only Chinese)
+    const lang = provider === 'volcengine' ? 'zh' : resolveLocale(this.config.load().locale);
     const dir = path.join(this.dataDir, 'voice-previews');
-    const file = path.join(dir, `${provider}-${id}.mp3`);
+    // OpenAI-compatible takes are WAV; the name says so, so whatever plays it is not misled
+    const file = path.join(dir, `${provider}-${provider === 'volcengine' ? '' : `${lang}-`}${id}.${provider === 'openai' ? 'wav' : 'mp3'}`);
     if (fs.existsSync(file)) return file;
     const cfg = this.config.load();
-    const key = provider === 'elevenlabs' ? cfg.tts.elevenlabs : cfg.tts.volcengine;
-    if (!key) throw new Error(tr('先在设置里连接配音服务', 'Connect a voice service in Settings first'));
-    const tts = provider === 'elevenlabs' ? elevenLabsTts(key) : volcengineTts(key);
-    const text = provider === 'elevenlabs' ? 'Hi, I will narrate your video, one clear idea at a time.' : '你好，我来给你的视频配音。我们一句一句，把道理讲清楚。';
-    const { audio } = await tts.synth(text, { voice: id, instruction: '像跟朋友分享一个实用的发现，语气轻松、真诚、自然' });
+    const key = ttsKey(cfg, provider);
+    if (!key) throw new Error(tr('先在设置里连接配音服务', 'Connect a voice service in Settings first', '先に設定でナレーションのサービスに接続してください'));
+    const { audio } = await ttsFor(cfg, provider, key).synth(previewLine(lang), { voice: id, instruction: narratorTone(lang), lang });
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(file, audio);
     return file;
@@ -177,15 +180,15 @@ export class Studio {
    */
   async addVoice(input: { id: string; name?: string }): Promise<Voice> {
     const id = input.id.trim();
-    if (!/^[\w.-]{2,120}$/.test(id)) throw new Error(tr('音色 ID 只能包含字母、数字、下划线、点和短横线', 'A voice ID has only letters, digits, _ . and -'));
+    if (!/^[\w.-]{2,120}$/.test(id)) throw new Error(tr('音色 ID 只能包含字母、数字、下划线、点和短横线', 'A voice ID has only letters, digits, _ . and -', '声の ID に使えるのは英数字と _ . - だけです'));
     const cfg = this.config.load();
-    if (!cfg.tts.volcengine) throw new Error(tr('先填上火山引擎的 API Key，才能用音色 ID', 'Add your Volcengine API key first to use a voice ID'));
+    if (!cfg.tts.volcengine) throw new Error(tr('先填上火山引擎的 API Key，才能用音色 ID', 'Add your Volcengine API key first to use a voice ID', '声の ID を使うには、先に火山エンジンの API キーを入力してください'));
     const preset = VOLCENGINE_VOICES.find((v) => v.id === id);
     const name = input.name?.trim().slice(0, 40) || preset?.name || id;
     try { await this.voicePreview('volcengine', id); }
     catch (e) {
-      if (e instanceof VoiceNotFound) throw new Error(tr(`没找到音色「${id}」：检查一下 ID 有没有抄错，以及这个音色在你的火山账号里开通了没有`, `Voice "${id}" wasn't found: check the ID, and that the voice is enabled for your Volcengine account`));
-      if (/\b(401|403)\b|unauthori|invalid.*key|auth/i.test((e as Error).message)) throw new Error(tr('火山引擎的 API Key 不对，或者没有开通语音合成', 'The Volcengine API key was refused, or speech synthesis isn\'t enabled for it'));
+      if (e instanceof VoiceNotFound) throw new Error(tr(`没找到音色「${id}」：检查一下 ID 有没有抄错，以及这个音色在你的火山账号里开通了没有`, `Voice "${id}" wasn't found: check the ID, and that the voice is enabled for your Volcengine account`, `声「${id}」が見つかりません：ID が正しいか、その声が火山エンジンのアカウントで有効になっているかを確認してください`));
+      if (/\b(401|403)\b|unauthori|invalid.*key|auth/i.test((e as Error).message)) throw new Error(tr('火山引擎的 API Key 不对，或者没有开通语音合成', 'The Volcengine API key was refused, or speech synthesis isn\'t enabled for it', '火山エンジンの API キーが正しくないか、音声合成が有効になっていません'));
       throw e;
     }
     const next = this.config.load();
@@ -208,11 +211,11 @@ export class Studio {
     const model = input.model || d.model;
     const pages = input.pageModel ?? d.pageModel;
     const reviews = input.reviewModel ?? d.reviewModel;
-    if (!model) throw new Error(tr('请先在设置里配置模型', 'Set up a model in Settings first'));
+    if (!model) throw new Error(tr('请先在设置里配置模型', 'Set up a model in Settings first', '先に設定でモデルを設定してください'));
     const said = input.notes?.trim();
     const brand = this.brands ? cleanBrand(input.brand) : undefined;
-    if (!files.length && !said && !input.topic) throw new Error(tr('说一句想讲什么，或者附上资料', 'Say what the video is about, or attach some material'));
-    if ((o.assets?.length ?? 0) > USER_ASSETS_MAX) throw new Error(tr(`一个视频最多 ${USER_ASSETS_MAX} 个素材`, `A film holds at most ${USER_ASSETS_MAX} pictures`));
+    if (!files.length && !said && !input.topic) throw new Error(tr('说一句想讲什么，或者附上资料', 'Say what the video is about, or attach some material', '動画の内容をひとこと書くか、資料を添付してください'));
+    if ((o.assets?.length ?? 0) > USER_ASSETS_MAX) throw new Error(tr(`一个视频最多 ${USER_ASSETS_MAX} 个素材`, `A film holds at most ${USER_ASSETS_MAX} pictures`, `1本の動画に使える素材は ${USER_ASSETS_MAX} 個までです`));
     const pictures = (o.assets ?? []).map(prepareAsset);
     // without materials, the sentence the user wrote is the topic; it also names the project
     const topic = input.topic || (files.length ? undefined : said);
@@ -230,7 +233,7 @@ export class Studio {
       return e ? e[0].toUpperCase() + e.slice(1) : undefined;
     };
     const meta = this.store.create({
-      title: input.title?.trim() || fromText(topic) || fromText(said) || files[0]?.name.replace(/\.[^.]+$/, '') || tr('未命名视频', 'Untitled video'),
+      title: input.title?.trim() || fromText(topic) || fromText(said) || files[0]?.name.replace(/\.[^.]+$/, '') || tr('未命名视频', 'Untitled video', '無題の動画'),
       style: input.style || d.style, durationSec: input.durationSec || d.durationSec, model, pageModel: pages && pages !== model ? pages : undefined,
       reviewModel: reviews && reviews !== (pages || model) ? reviews : undefined,
       runtime: input.runtime || d.runtime, voice: input.voice === null ? undefined : input.voice ?? d.voice, subtitles: input.subtitles ?? d.subtitles,
@@ -327,7 +330,7 @@ export class Studio {
    *  `credits`: a hosted service's credit facts (CreditFacts), checked here, for a question about what is left to pay */
   say(id: string, text: string, refs?: unknown, credits?: unknown) { return this.store.runner(id).say(text, cleanRefs(refs), cleanCredits(credits)); }
   /** save a file the user attached to a message; returns the reference to send with it */
-  attach(id: string, name: string, data: Uint8Array): Promise<UserRef> { const meta = this.store.read(id); return attach(this.store.dir(id), name, data, (meta.lang ?? 'zh') === 'zh' ? 'zh' : 'en'); }
+  attach(id: string, name: string, data: Uint8Array): Promise<UserRef> { const meta = this.store.read(id); return attach(this.store.dir(id), name, data, asLocale(meta.lang ?? 'zh')); }
 
   // ── the user's pictures for a film (素材): assets/user/, listed in its assets.json ──
   /** the film's pictures, as its list is now */
@@ -340,7 +343,7 @@ export class Studio {
   /** a project's folder, after checking it is one */
   private projectDir(id: string) {
     try { if (/^[\w-]+$/.test(id)) { this.store.read(id); return this.store.dir(id); } } catch {}
-    throw new Error(tr('项目不存在', 'Project not found'));
+    throw new Error(tr('项目不存在', 'Project not found', 'プロジェクトが見つかりません'));
   }
 
   // ── the film edited by hand (edit.ts): a draft beside the film, saved as a version of its history ──
@@ -364,7 +367,7 @@ export class Studio {
     if (why) throw new Error(why);
     const dir = this.projectDir(id);
     const pages = saveDraft(dir);
-    if (!pages.length) throw new Error(tr('没有要保存的改动', 'Nothing to save'));
+    if (!pages.length) throw new Error(tr('没有要保存的改动', 'Nothing to save', '保存する変更がありません'));
     this.timelines.delete(id);
     const version = await commitVersion(dir, editMessage(typeof label === 'string' ? label : undefined));
     return { pages, ...(version ? { version } : {}) };
@@ -378,7 +381,7 @@ export class Studio {
     const why = this.notEditable(id);
     if (why) throw new Error(why);
     const dir = this.projectDir(id);
-    if (draftPages(dir).length) throw new Error(tr('先保存或放弃现在的改动', 'Save or drop the edits first'));
+    if (draftPages(dir).length) throw new Error(tr('先保存或放弃现在的改动', 'Save or drop the edits first', '先に今の変更を保存するか破棄してください'));
     const version = await this.editing(() => restoreVersion(dir, Number(n)));
     this.timelines.delete(id);
     return { version };
@@ -388,7 +391,7 @@ export class Studio {
   editFile(id: string, rel: string): { body: string; type: string } | null { return editFile(this.projectDir(id), rel); }
   private notEditable(id: string): string | null {
     const s = this.store.runner(id).summary().status;
-    return s === 'running' ? tr('影片还在制作中，做完才能编辑', 'This film is being made; edit it when it is done') : null;
+    return s === 'running' ? tr('影片还在制作中，做完才能编辑', 'This film is being made; edit it when it is done', 'この動画は制作中です。完成してから編集してください') : null;
   }
   /** an EditRefused said as an error of the request */
   private editing<T>(f: () => T): T { try { return f(); } catch (e) { if (e instanceof EditRefused) throw new Error(e.message); throw e; } }

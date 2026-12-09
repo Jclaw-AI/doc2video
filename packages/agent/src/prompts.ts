@@ -95,7 +95,7 @@ export function canvasSection(portrait: boolean | undefined, who: 'planner' | 'a
 export type Lang = string;
 /** `langAuto`: the film's language is not chosen: the planner takes the language of the user's request (their topic,
  *  notes, material), `lang` only when that can't be told */
-export interface Brief { topic?: string; audience?: string; durationSec: number; notes?: string; lang?: Lang; langAuto?: boolean; replyLang?: Lang; voice?: 'volcengine' | 'elevenlabs'; preferences?: string; styleNotes?: string; brand?: BrandBrief; portrait?: boolean }
+export interface Brief { topic?: string; audience?: string; durationSec: number; notes?: string; lang?: Lang; langAuto?: boolean; replyLang?: Lang; voice?: 'openai' | 'volcengine' | 'elevenlabs'; preferences?: string; styleNotes?: string; brand?: BrandBrief; portrait?: boolean }
 
 /** a language tag as a film may carry it: 'es', 'pt-BR', 'zh-Hant'; anything else (a name, a sentence) is not one */
 export function langTag(v: unknown): Lang | undefined {
@@ -106,8 +106,9 @@ export function langTag(v: unknown): Lang | undefined {
 }
 const NAMES = new Intl.DisplayNames(['en'], { type: 'language' });
 /** the language's name in English, for the prompts ('Spanish', 'Persian') */
-export function langName(l: Lang = 'zh'): string {
+export function langName(l: Lang = 'ja'): string {
   if (l === 'zh') return 'Simplified Chinese';
+  if (/^ja(-|$)/.test(l)) return 'Japanese';
   try { return NAMES.of(l) ?? l; } catch { return l; }
 }
 /** languages written right to left */
@@ -116,17 +117,17 @@ const RTL = /^(ar|fa|he|iw|ur|ps|yi|dv|ckb|sd|ug)(-|$)/i;
 const UNSPACED = /^(zh|ja|th|lo|km|my)(-|$)/i;
 
 /** the language everything said to the user is written in: the user's own, never the prompts' */
-export const replyNote = (replyLang?: Lang, lang?: Lang) => `Write everything you say to the user in ${langName(replyLang ?? lang ?? 'zh')}.`;
+export const replyNote = (replyLang?: Lang, lang?: Lang) => `Write everything you say to the user in ${langName(replyLang ?? lang ?? 'ja')}.`;
 
 /** what wins over the film's language: the user asking for another (said where a stage can still change it) */
-const ASKED = (name: string) => `If the user asks for the film in another language (in their request, their notes or a message since), that language wins over ${name}: write its code (ISO 639-1, such as "es" or "fr"; "zh" for Chinese) in storyboard.json's "lang" and write the film in it.`;
+const ASKED = (name: string) => `If the user asks for the film in another language (in their request, their notes or a message since), that language wins over ${name}: write its code (ISO 639-1, such as "ja", "es" or "fr"; "zh" for Chinese) in storyboard.json's "lang" and write the film in it.`;
 
 /** What a stage must know about the language: the film's (narration, on-screen text) and the user's (the reports). It goes
  *  in the user messages, never the system prompts, so every film shares the cached part whatever its language.
  *  `auto`: the storyboard decides the film's language from the user's own words (Brief.langAuto) */
-export function langNote(stage: 'storyboard' | 'script' | 'page' | 'revise', lang: Lang = 'zh', replyLang?: Lang, auto = false) {
+export function langNote(stage: 'storyboard' | 'script' | 'page' | 'revise', lang: Lang = 'ja', replyLang?: Lang, auto = false) {
   if (stage === 'storyboard' && auto) {
-    return `\nFilm language: **the language the user wrote their request in** (the topic and their notes; when they only gave material, the material's language), or the one they ask the film to be in. Only when that can't be told, ${langName(lang)}. Write its code in storyboard.json's "lang" (ISO 639-1, such as "en", "es", "fr", "fa"; "zh" for Chinese) and write title, summary, section, say and each beat's object / action / text in that language: on-screen text at most 8 characters per element in Chinese or Japanese, at most 5 words in any other language, and a beat tied to a word names the word as spoken (\`c2:三十年\`, \`c2:thirty\`).
+    return `\nFilm language: **the language the user wrote their request in** (the topic and their notes; when they only gave material, the material's language), or the one they ask the film to be in. Only when that can't be told, ${langName(lang)}. Write its code in storyboard.json's "lang" (ISO 639-1, such as "ja", "en", "es", "fr", "fa"; "zh" for Chinese) and write title, summary, section, say and each beat's object / action / text in that language: on-screen text at most 8 characters per element in Chinese, 10 in Japanese, at most 5 words in any other language, and a beat tied to a word names the word as spoken (\`c2:三十年\`, \`c2:thirty\`).
 Write everything you say to the user in the film's language, unless they wrote to you in another.`;
   }
   const name = langName(lang), reply = replyNote(replyLang, lang);
@@ -135,6 +136,11 @@ Write everything you say to the user in the film's language, unless they wrote t
     script: 'Film language: **Chinese**. A cue is one short spoken sentence in Simplified Chinese, at most 16 characters, 4–10 per page; write numbers in Arabic digits and units as they are spoken (年, 元).',
     page: 'This is a Chinese film: all text on screen (titles, labels, units) is in Simplified Chinese, matching the narration.',
     revise: 'This is a Chinese film: rewrite narration in Simplified Chinese, keeping the number of cues; your notes to the page agent can be in English.',
+  } : /^ja(-|$)/.test(lang) ? {
+    storyboard: 'Film language: **Japanese**. In storyboard.json write `"lang": "ja"`; write title, summary, section, say and each beat\'s object / action / text in natural Japanese, the way a Japanese explainer video or textbook writes it: kanji and kana mixed, common (jōyō) kanji, katakana for loanwords, and well-known Latin names and acronyms kept as written (AI, API, GPU, GitHub). On-screen text at most 10 characters per element, and a beat tied to a word names the word as spoken (`c2:三十年`, `c2:3倍`).',
+    script: 'Film language: **Japanese**. A cue is one short spoken sentence in Japanese, at most 20 characters, 4–10 per page, in the polite です・ます style of a narrator explaining to the viewer (plain style only if the user asks for it). End a sentence with 。 and use 、 for a pause, never the Chinese ，; write numbers in half-width Arabic digits with Japanese units and counters as they are read (3万人, 1.5倍, 2026年, 30%), and never use simplified Chinese characters or words that exist only in Chinese.',
+    page: 'This is a Japanese film: all text on screen (titles, labels, units) is in Japanese, matching the narration, in Japanese character forms (never simplified Chinese ones) with half-width digits. Japanese runs a little longer than Chinese, so leave enough width for text, and when a label must wrap, wrap it between words (after a particle), never inside one.',
+    revise: 'This is a Japanese film: rewrite narration in Japanese (です・ます, 、 and 。), keeping the number of cues; your notes to the page agent can be in English.',
   } : lang === 'en' ? {
     storyboard: 'Film language: **English**. In storyboard.json write `"lang": "en"`; write title, summary, section, say and each beat\'s object / action / text in English: on-screen text at most 5 English words per element, and a beat tied to a word names the English word (`c2:thirty`).',
     script: 'Film language: **English**. A cue is one short spoken English sentence, at most 12 words, 4–10 per page; write numbers in Arabic digits (1,000, 30%) and units as they are spoken (years, dollars).',
@@ -165,7 +171,16 @@ export function voiceNote(stage: 'storyboard' | 'script' | 'revise', voice?: Bri
     script: 'This film has no voice: nobody hears the cues. They time the picture, and become the subtitles if the user turns them on, so write each as a short caption that reads well on its own.',
     revise: 'This film has no voice: the cues only time the picture and serve as subtitles.',
   }[stage];
-  if (voice !== 'volcengine') return '';
+  // Volcengine and the OpenAI-compatible voice (gpt-4o-mini-tts) read a tone instruction; ElevenLabs does not
+  if (voice !== 'volcengine' && voice !== 'openai') return '';
+  if (voice === 'openai') return {
+    storyboard: '',
+    script: [
+      "The narrator takes a tone instruction with each page. Give every page an `instruction`: one sentence, in the film's language, on how that page is said (pace, warmth, where the weight falls). It replaces the film's default tone, so write it as a whole direction, e.g. `instruction: '少しゆっくり、答えを明かすように。最後の一文は力強く'`. Follow the film's arc: the hook curious and quick, the intuition relaxed, the key page slower and firmer, the close calm.",
+      "When one line turns sharply from the rest of its page (a question to the viewer, a punchline, someone else's words quoted), give that cue its own: `{ t: '答えはいくつだと思いますか？', solo: { instruction: '問いかけるように、語尾を上げて' } }`. Use at most one per page and only where the tone really turns; most pages need none.",
+    ].join('\n'),
+    revise: "When you change a page's cues, keep its `instruction` (and any cue's `solo`) in step with the new lines.",
+  }[stage];
   return {
     storyboard: '',
     script: [

@@ -52,3 +52,26 @@ test("the film's language is its storyboard's once written, and the brief's befo
   fs.writeFileSync(path.join(dir, 'storyboard.json'), JSON.stringify({ title: 'T', lang: 'Spanish', pages: [] }));
   assert.equal(d.filmLang(), 'en');
 });
+
+test('a Japanese film has its own rules: です・ます, Japanese commas, half-width digits, no simplified characters', () => {
+  assert.equal(langName('ja'), 'Japanese');
+  assert.equal(langName('ja-JP'), 'Japanese');
+  assert.match(langNote('storyboard', 'ja'), /Film language: \*\*Japanese\*\*\. In storyboard\.json write `"lang": "ja"`/);
+  assert.match(langNote('storyboard', 'ja'), /at most 10 characters per element/);
+  const script = langNote('script', 'ja');
+  assert.match(script, /at most 20 characters/);
+  assert.match(script, /です・ます/);
+  assert.match(script, /never the Chinese ，/);
+  assert.match(langNote('page', 'ja'), /never simplified Chinese ones/);
+  assert.match(langNote('revise', 'ja'), /rewrite narration in Japanese/);
+  // the reply follows the user's language, the film's when none is known
+  assert.match(langNote('script', 'ja'), /Write everything you say to the user in Japanese\./);
+  assert.match(langNote('script', 'ja', 'en'), /Write everything you say to the user in English\./);
+});
+
+test('the OpenAI-compatible voice is directed per page like Volcengine, in the film language; ElevenLabs is not', async () => {
+  const { voiceNote } = await import('./prompts.js');
+  assert.match(voiceNote('script', 'openai') as string, /one sentence, in the film's language/);
+  assert.match(voiceNote('script', 'volcengine') as string, /one Chinese sentence/);
+  assert.equal(voiceNote('script', 'elevenlabs'), '');
+});

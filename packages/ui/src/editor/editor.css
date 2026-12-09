@@ -4,7 +4,7 @@
   --paper: rgb(var(--fs-paper)); --paper-2: rgb(var(--fs-paper-2)); --surface: rgb(var(--fs-surface)); --surface-2: rgb(var(--fs-surface-2));
   --ink: rgb(var(--fs-ink)); --ink-2: rgb(var(--fs-ink-2)); --ink-3: rgb(var(--fs-ink-3)); --line: rgb(var(--fs-line)); --line-2: rgb(var(--fs-line-2));
   --accent: rgb(var(--fs-accent)); --accent-ink: rgb(var(--fs-accent-ink)); --seal: rgb(var(--fs-seal)); --ease: var(--fs-ease);
-  --sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, var(--fs-cjk-sans), sans-serif;
 }
 .cs-ed { position: fixed; inset: 0; z-index: 35; display: grid; grid-template-rows: 52px minmax(0, 1fr) auto; background: var(--paper); color: var(--ink); font: 13px/1.4 var(--sans); }
 .cs-ed :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

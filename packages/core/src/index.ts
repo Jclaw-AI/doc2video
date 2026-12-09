@@ -5,6 +5,7 @@ export type { Renderer, CreditFacts } from '@doc2video/agent';
 /** a file written into a project through the checked helper (never through a link) */
 export { writeIn, readIn, listIn } from '@doc2video/agent';
 export { tr, locale, systemLocale } from './i18n.js';
+export { narratorTone, previewLine, ttsConfigured, ttsKey, TTS_PROVIDERS } from './tts.js';
 /** the sample shipped with a built-in voice (no key needed to hear it) */
 export { bundledSample as voiceSample } from '@doc2video/voice';
 export { COVER_IMAGE } from './runner.js';

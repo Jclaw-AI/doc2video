@@ -44,6 +44,11 @@ export interface ModelInfo {
 
 /** What Studio suggests, in order: the first one the user has a key for becomes the default. */
 export const RECOMMENDED: { provider: string; id: string }[] = [
+  // through APIRouter (the default provider), when it lists them
+  { provider: 'apirouter', id: 'claude-opus-5-5' },
+  { provider: 'apirouter', id: 'claude-sonnet-5-5' },
+  { provider: 'apirouter', id: 'gpt-5.5' },
+  { provider: 'apirouter', id: 'gemini-3.7-flash' },
   { provider: 'anthropic', id: 'claude-opus-5-5' },
   { provider: 'openai', id: 'gpt-5.5' },
   { provider: 'google', id: 'gemini-3.7-flash' },

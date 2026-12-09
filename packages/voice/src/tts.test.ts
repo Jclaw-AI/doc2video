@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { elevenLabsTts, volcengineTts } from './tts.js';
+import { elevenLabsTts, estimateWords, OPENAI_TTS_BASE_URL, openaiTts, volcengineTts, wavSeconds } from './tts.js';
 
 // a provider that never answers until the request's signal gives up
 function hangingFetch(answers: number) {
@@ -88,4 +88,56 @@ test("ElevenLabs is told the film's language, and reads it from the text when th
   assert.equal(bodies[1].language_code, 'xx');
   assert.equal(bodies[2].language_code, undefined);
   assert.equal(bodies.length, 3);
+});
+
+/** a WAV of `seconds` of 24 kHz mono 16-bit tone */
+function wav(seconds: number): Buffer {
+  const n = Math.round(seconds * 24000), pcm = Buffer.alloc(n * 2), head = Buffer.alloc(44);
+  for (let i = 0; i < n; i++) pcm.writeInt16LE(Math.round(8000 * Math.sin(i / 10)), i * 2);
+  head.write('RIFF', 0); head.writeUInt32LE(36 + pcm.length, 4); head.write('WAVEfmt ', 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
+  head.writeUInt32LE(24000, 24); head.writeUInt32LE(48000, 28); head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write('data', 36); head.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([head, pcm]);
+}
+
+test('a WAV says how long it is, a streamed one with no data size too; anything else does not', () => {
+  assert.equal(wavSeconds(wav(1.5)), 1.5);
+  const streamed = wav(2); streamed.writeUInt32LE(0xffffffff, 40);
+  assert.equal(wavSeconds(streamed), 2);
+  assert.equal(wavSeconds(Buffer.from('ID3 not a wav at all, an mp3 header and more bytes to pass the length check')), undefined);
+});
+
+test('estimated times cover every character in order, end inside the take and pause longer at punctuation', () => {
+  const w = estimateWords('今日は、晴れ。', 2);
+  assert.equal(w.length, 7);
+  assert.deepEqual(w.map((x) => x.word).join(''), '今日は、晴れ。');
+  for (let i = 1; i < w.length; i++) assert.ok(w[i].startTime >= w[i - 1].startTime);
+  assert.ok(w[0].startTime > 0 && w.at(-1)!.endTime <= 2);
+  const len = (x: { startTime: number; endTime: number }) => x.endTime - x.startTime;
+  assert.ok(len(w[3]) > len(w[2]), 'the comma takes longer than a kana');
+});
+
+test('the OpenAI-compatible voice asks APIRouter for WAV with the voice, speed and tone, and estimates the timing', async () => {
+  const asked: { url: string; auth: string | null; body: Record<string, unknown> }[] = [];
+  const fake = async (url: string, init: { headers: Record<string, string>; body: string }) => {
+    asked.push({ url, auth: init.headers.Authorization, body: JSON.parse(init.body) });
+    return new Response(wav(1.2), { status: 200, headers: { 'content-type': 'audio/wav' } });
+  };
+  await withFakes(fake, async () => {
+    const out = await openaiTts('sk-test').synth('こんにちは。', { voice: 'marin', rate: 10, instruction: '落ち着いた解説の口調で' });
+    assert.equal(asked[0].url, `${OPENAI_TTS_BASE_URL}/audio/speech`);
+    assert.equal(asked[0].auth, 'Bearer sk-test');
+    assert.deepEqual(asked[0].body, { model: 'gpt-4o-mini-tts', voice: 'marin', input: 'こんにちは。', response_format: 'wav', speed: 1.1, instructions: '落ち着いた解説の口調で' });
+    assert.equal(out.words.length, 6);
+    // tts-1 refuses instructions: they are left out; a base URL of the user's own is used as given
+    await openaiTts('k', { baseUrl: 'https://relay.example.com/v1/', model: 'tts-1' }).synth('hi', { voice: 'alloy', instruction: 'calm' });
+    assert.equal(asked[1].url, 'https://relay.example.com/v1/audio/speech');
+    assert.equal(asked[1].body.instructions, undefined);
+  });
+});
+
+test('an OpenAI-compatible answer that is not audio fails the take, saying what came back', async () => {
+  const fake = async () => new Response('{"error":"no"}', { status: 200, headers: { 'content-type': 'application/json' } });
+  await withFakes(fake, async () => {
+    await assert.rejects(openaiTts('k').synth('x', { voice: 'marin' }), /no WAV audio \(application\/json/);
+  });
 });

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { USER_ASSETS_DIR, type UserAsset, type UserRef } from '@doc2video/agent';
 import { kindOf, prepareMaterials } from './materials.js';
 import { tr } from './i18n.js';
+import type { Locale } from './types.js';
 
 const MAX_BYTES = 20 << 20;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -15,10 +16,10 @@ const safe = (p: string) => !path.isAbsolute(p) && !p.split(/[\\/]/).includes('.
  * Save a file the user attached into the project's refs/ folder. Documents are parsed to markdown next to it (the
  * director reads that); images and text files are used as they are. Returns the reference to send with the message.
  */
-export async function attach(dir: string, name: string, data: Uint8Array, lang: 'zh' | 'en' = 'en'): Promise<UserRef> {
-  if (data.byteLength > MAX_BYTES) throw new Error(tr(`「${name}」超过 20MB，换个小一点的文件`, `“${name}” is over 20 MB. Try a smaller file.`));
+export async function attach(dir: string, name: string, data: Uint8Array, lang: Locale = 'en'): Promise<UserRef> {
+  if (data.byteLength > MAX_BYTES) throw new Error(tr(`「${name}」超过 20MB，换个小一点的文件`, `“${name}” is over 20 MB. Try a smaller file.`, `「${name}」は 20MB を超えています。もっと小さいファイルを使ってください。`));
   const kind = kindOf(name);
-  if (!kind) throw new Error(tr(`「${name}」的格式还不支持：可以附图片、Markdown / 文本、PDF、Word、PPT、EPUB`, `“${name}” isn't a supported format. Attach images, Markdown / text, PDF, Word, PowerPoint or EPUB.`));
+  if (!kind) throw new Error(tr(`「${name}」的格式还不支持：可以附图片、Markdown / 文本、PDF、Word、PPT、EPUB`, `“${name}” isn't a supported format. Attach images, Markdown / text, PDF, Word, PowerPoint or EPUB.`, `「${name}」はまだ対応していない形式です。画像、Markdown / テキスト、PDF、Word、PowerPoint、EPUB を添付できます。`));
   const refs = path.join(dir, 'refs');
   fs.mkdirSync(refs, { recursive: true });
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
@@ -27,7 +28,7 @@ export async function attach(dir: string, name: string, data: Uint8Array, lang: 
   let rel = `refs/${file}`;
   if (kind === 'document') {
     const parsed = (await prepareMaterials(refs, lang)).files.find((f) => f.name === file);
-    if (!parsed?.parsedTo) throw new Error(tr(`「${name}」没能读出文字${parsed?.warning ? `：${parsed.warning}` : ''}`, `Couldn't read any text from “${name}”${parsed?.warning ? `: ${parsed.warning}` : ''}`));
+    if (!parsed?.parsedTo) throw new Error(tr(`「${name}」没能读出文字${parsed?.warning ? `：${parsed.warning}` : ''}`, `Couldn't read any text from “${name}”${parsed?.warning ? `: ${parsed.warning}` : ''}`, `「${name}」からテキストを読み取れませんでした${parsed?.warning ? `：${parsed.warning}` : ''}`));
     rel = `refs/${parsed.parsedTo}`;
   }
   return { kind: 'file', label: name, path: rel, image: kind === 'image' };
@@ -54,7 +55,7 @@ export function cleanRefs(refs: unknown): UserRef[] {
       return x.asset === false || (x.asset === true && path.posix.dirname(x.path) === USER_ASSETS_DIR);
     }
     if (x.kind === 'revoice') return true;
-    if (x.kind === 'voice') return (x.provider === 'volcengine' || x.provider === 'elevenlabs') && typeof x.id === 'string' && /^[\w.-]{1,120}$/.test(x.id) && typeof x.name === 'string';
+    if (x.kind === 'voice') return (x.provider === 'openai' || x.provider === 'volcengine' || x.provider === 'elevenlabs') && typeof x.id === 'string' && /^[\w.-]{1,120}$/.test(x.id) && typeof x.name === 'string';
     return false;
   });
 }

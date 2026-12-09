@@ -38,7 +38,7 @@ export type UserRef =
   /** the film's lines were changed by hand (an editor wrote script.js): narrated again, nothing redrawn */
   | { kind: 'revoice'; label: string }
   /** the narrator to use from now on: the server switches the film's voice and narrates it again, nothing is redrawn */
-  | { kind: 'voice'; label: string; provider: 'volcengine' | 'elevenlabs'; id: string; name: string };
+  | { kind: 'voice'; label: string; provider: 'openai' | 'volcengine' | 'elevenlabs'; id: string; name: string };
 
 /** a pause's cause a host names (paused.code) */
 export type PauseCode = 'workspace' | 'workspace-lost';
@@ -79,7 +79,7 @@ export type StudioEvent =
   | { type: 'resumed' }
   | { type: 'narrate'; page: string; index: number; total: number; cached: boolean }
   /** the film's narrator from now on (the user switched it) */
-  | { type: 'voice'; voice: { provider: 'volcengine' | 'elevenlabs'; id: string; name?: string } }
+  | { type: 'voice'; voice: { provider: 'openai' | 'volcengine' | 'elevenlabs'; id: string; name?: string } }
   | { type: 'render'; line: string }
   | { type: 'gate'; red: boolean; blank: { at: number; seconds: number }[]; report: { name: string; value: number; unit?: string }[] }
   /** the film's running cost after a model turn: `usage` and `amount` are the film's so far; `turn` is the turn that just

@@ -1,4 +1,4 @@
-import { getLocale } from '../i18n';
+import { getLocale, type Locale } from '../i18n';
 import type { PageIssue } from './run';
 
 // What the person reads about a page. Each issue says where it comes from (PageIssue), and only what the panel knows is
@@ -27,16 +27,34 @@ const sayZh: Partial<Record<Lint['kind'], Words>> = {
   runtime: () => '这一页的代码出错了',
   api: () => '这一页的代码出错了',
 };
-const NOT_MADE = { zh: '这次没有改上：页面和改之前一样', en: 'The change was not made: the page is as it was' };
+const sayJa: Partial<Record<Lint['kind'], Words>> = {
+  'text-heavy': (d) => `文字が多め：文字が画面の ${d.percent}% を占めています。絵で語らせて、文字はラベルと数字だけにできます`,
+  sparse: (d) => `画面が寂しめ：絵が画面の ${d.percent}% しかありません`,
+  'empty-opening': () => '冒頭が空です：このページに切り替わったとき、画面にまだ何もありません',
+  'empty-ending': () => '最後が空です：このページが終わる前に画面が消えています',
+  nondeterministic: (d) => `画面が不安定：再生を始める位置によって、このフレームが ${d.percent}% 変わります`,
+  'raw-markup': (d) => `画面にレイアウト用のコード${q(d.markup)}が見えています`,
+  'off-canvas': (d) => `テキスト${q(d.text)}が画面の端からはみ出しています`,
+  'subtitle-band': (d) => `テキスト${q(d.text)}が字幕の位置に重なっています`,
+  'small-text': (d) => `文字が小さすぎます：${q(d.text)}は ${d.px} px で、${d.min} px 以上必要です`,
+  overlap: (d) => `テキストが重なっています：${q(d.a)}と${q(d.b)}`,
+  'off-word': (d) => `音声と映像がずれています：${q(d.text)}は ${d.at} 秒に描かれますが、ナレーションは ${d.said} 秒で${q(d.word)}と言っています`,
+  palette: (d) => `このスタイルにない色${q(d.name)}を使っています`,
+  runtime: () => 'このページのコードでエラーが起きました',
+  api: () => 'このページのコードでエラーが起きました',
+};
+const SAY: Partial<Record<Locale, { say: Partial<Record<Lint['kind'], Words>>; sec: string }>> = { zh: { say: sayZh, sec: ' 秒 · ' }, ja: { say: sayJa, sec: ' 秒 · ' } };
+const NOT_MADE: Record<Locale, string> = { ja: '変更は反映されませんでした：ページは変更前のままです', zh: '这次没有改上：页面和改之前一样', en: 'The change was not made: the page is as it was' };
 
 /** one issue as the person reads it, in the panel's language; undefined for what is not theirs to read */
 export function issueText(issue: PageIssue): string | undefined {
-  const zh = getLocale() === 'zh';
-  if (issue.from === 'run') return issue.kind === 'not-made' ? NOT_MADE[zh ? 'zh' : 'en'] : undefined;
+  const locale = getLocale();
+  if (issue.from === 'run') return issue.kind === 'not-made' ? NOT_MADE[locale] : undefined;
   if (issue.from !== 'lint') return undefined;
-  if (!zh) return `${issue.at}s: ${issue.msg}`;
-  const say = sayZh[issue.kind];
-  return say ? `${issue.at} 秒 · ${say(issue.data ?? {})}` : undefined;
+  const own = SAY[locale];
+  if (!own) return `${issue.at}s: ${issue.msg}`;
+  const say = own.say[issue.kind];
+  return say ? `${issue.at}${own.sec}${say(issue.data ?? {})}` : undefined;
 }
 
 /** the issues worth showing, in the panel's language */

@@ -8,7 +8,14 @@ import { ProviderLogo } from './ProviderLogo';
 // service, after the choice of no voice at all (null). Any voice can be heard from the list without choosing it; the
 // chosen one can be heard from the field itself. The list also stands alone (VoiceList), for the workbench's composer.
 
-const PROVIDER_NAME: Record<Voice['provider'], () => string> = { volcengine: () => t('home.voice.volcengine'), elevenlabs: () => 'ElevenLabs' };
+const PROVIDER_NAME: Record<Voice['provider'], () => string> = { openai: () => t('home.voice.openai'), elevenlabs: () => 'ElevenLabs', volcengine: () => t('home.voice.volcengine') };
+/** the voice services in the order they are listed: the OpenAI-compatible one (APIRouter, every language) first,
+ *  Volcengine (Chinese only) last */
+export const VOICE_SERVICES = ['openai', 'elevenlabs', 'volcengine'] as const satisfies readonly Voice['provider'][];
+/** a voice service's mark: the OpenAI-compatible service goes through APIRouter by default, so it wears that mark */
+export const voiceLogo = (p: Voice['provider']) => (p === 'openai' ? 'apirouter' : p);
+/** a voice service's name in the interface language */
+export const voiceServiceName = (p: Voice['provider']) => PROVIDER_NAME[p]();
 const gender = (v: Voice) => (v.gender === 'female' ? t('home.voice.femaleTag') : v.gender === 'male' ? t('home.voice.maleTag') : '');
 
 /** one sample playing at a time, whichever list or field asked for it */
@@ -173,7 +180,7 @@ export function VoiceList({ id, voices, problems, value, onChoose, unconfigured 
     const hit = (v: Voice) => !s || v.name.toLowerCase().includes(s) || v.id.toLowerCase().includes(s);
     return [
       { key: 'mine', label: t('picker.mine'), provider: undefined, items: voices.filter((v) => v.mine && hit(v)) },
-      ...(['volcengine', 'elevenlabs'] as const).map((provider) => ({ key: provider, label: PROVIDER_NAME[provider](), provider, items: voices.filter((v) => !v.mine && v.provider === provider && hit(v)) })),
+      ...VOICE_SERVICES.map((provider) => ({ key: provider, label: PROVIDER_NAME[provider](), provider, items: voices.filter((v) => !v.mine && v.provider === provider && hit(v)) })),
     ].filter((g) => g.items.length);
   }, [voices, q]);
   // no voice leads the list, unless a search is typed
@@ -222,7 +229,7 @@ export function VoiceList({ id, voices, problems, value, onChoose, unconfigured 
           <div key={g.key} role="group" aria-label={g.label}>
             {(groups.length > 1 || g.key === 'mine' || (g.provider && unconfigured.includes(g.provider))) && (
               <div className="flex items-center gap-2 px-3 pb-1 pt-2.5 text-[11.5px] font-medium text-ink-3">
-                {g.provider && <ProviderLogo id={g.provider} size={13} />}{g.label}
+                {g.provider && <ProviderLogo id={voiceLogo(g.provider)} size={13} />}{g.label}
                 {g.provider && unconfigured.includes(g.provider) && <span className="ml-auto font-normal">{t('home.voice.noKeyTag')}</span>}
               </div>
             )}
@@ -232,7 +239,7 @@ export function VoiceList({ id, voices, problems, value, onChoose, unconfigured 
                 <div key={v.provider + v.id} id={`${id}-o${idx}`} data-i={idx} role="option" aria-selected={on} onMouseEnter={() => setHi(idx)} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(v)} className={row(idx)}>
                   <PlayButton v={v} p={p} size="sm" />
                   <span className="min-w-0 flex-1 truncate text-[13px] text-ink" title={v.mine ? v.id : undefined}>{v.name}</span>
-                  {v.mine ? <ProviderLogo id={v.provider} size={12} /> : gender(v) && <span className="shrink-0 text-[11.5px] text-ink-3">{gender(v)}</span>}
+                  {v.mine ? <ProviderLogo id={voiceLogo(v.provider)} size={12} /> : gender(v) && <span className="shrink-0 text-[11.5px] text-ink-3">{gender(v)}</span>}
                   <Check size={14} className={`shrink-0 text-accent-ink ${on ? '' : 'invisible'}`} aria-hidden />
                 </div>
               );
@@ -273,7 +280,7 @@ export function VoicePicker({ id = 'voice', voices, problems, value, onChange, u
       <div className={`flex h-11 items-center gap-1 rounded-[10px] border bg-surface pr-1.5 transition-[border-color,box-shadow] duration-150 ${open ? 'border-accent ring-4 ring-accent/15' : 'border-line hover:border-line-2'}`}>
         <button id={id} type="button" onClick={() => setOpen(!open)} aria-haspopup="listbox" aria-expanded={open}
           className="flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-l-[10px] pl-3 text-left outline-none disabled:opacity-50">
-          {picked ? <ProviderLogo id={picked.provider} size={18} /> : value === null ? <VolumeX size={17} className="shrink-0 text-ink-3" aria-hidden /> : <span className="h-[18px] w-[18px] rounded-full border border-dashed border-line-2" aria-hidden />}
+          {picked ? <ProviderLogo id={voiceLogo(picked.provider)} size={18} /> : value === null ? <VolumeX size={17} className="shrink-0 text-ink-3" aria-hidden /> : <span className="h-[18px] w-[18px] rounded-full border border-dashed border-line-2" aria-hidden />}
           <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink">{picked ? picked.name : value === null ? t('home.voice.silent') : t('home.voice.none')}</span>
           {picked && (picked.mine ? <span className="shrink-0 text-[12px] text-ink-3">{t('picker.mineTag')}</span> : gender(picked) && <span className="shrink-0 text-[12px] text-ink-3">{gender(picked)}</span>)}
           <ChevronDown size={15} className={`mr-1 shrink-0 text-ink-3 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden />

@@ -3,12 +3,12 @@ import { ArrowRight, ChevronDown, FileText, Globe, Loader2, NotebookPen, Papercl
 import { client, hosted, type PublicSettings } from '../lib/client';
 import { go, useLoad, useVoices } from '../lib/hooks';
 import { STYLE_SWATCH, styleLabel } from '../lib/styles';
-import { intlTag, t, useT } from '../i18n';
+import { intlTag, t, useT, type Locale } from '../i18n';
 import { useCredits } from '../components/Credits';
 import { ModelPicker } from '../components/ModelPicker';
 import { ProjectList } from '../components/ProjectList';
 import { StylePicker } from '../components/StylePicker';
-import { VoicePicker } from '../components/VoicePicker';
+import { VOICE_SERVICES, VoicePicker, voiceServiceName } from '../components/VoicePicker';
 import { AssetStrip, prepareAssets, type PendingAsset } from './Assets';
 import { ASSET_ACCEPT, ASSET_MAX_COUNT, isAssetFile, refuse } from '../lib/assets';
 
@@ -48,7 +48,7 @@ export function Home({ openSettings, prefsStamp }: { openSettings: (section?: st
   // on a hosted service: what this film is quoted at, against the balance
   const credits = useCredits();
   const estimate = credits ? Math.ceil((duration / 60) * credits.perMinute) : 0;
-  const [lang, setLang] = useState<'zh' | 'en'>();
+  const [lang, setLang] = useState<Locale>();
   // ?style= starts with a style picked elsewhere (a style gallery)
   const [style, setStyle] = useState<string | undefined>(() => new URLSearchParams(location.search).get('style') || undefined);
   const [model, setModel] = useState<string>();
@@ -75,8 +75,8 @@ export function Home({ openSettings, prefsStamp }: { openSettings: (section?: st
   const pagesOwn = !!pagesId && pagesId !== modelId;
   const styleId = style ?? settings.data?.defaults.style ?? 'warm-story';
   const filmLang = lang ?? locale;
-  // only voices that speak the film's language: Volcengine's are Chinese voices (lang 'zh'), so an English film (the
-  // default in English) never offers them; ElevenLabs' speak many (no lang). Hosted: only the voices the service can use
+  // only voices that speak the film's language: Volcengine's are Chinese voices (lang 'zh'), so a Japanese or English
+  // film never offers them; the OpenAI-compatible and ElevenLabs voices speak many (no lang). Hosted: only the voices the service can use
   const voiceList = (voices.data?.voices || []).filter((v) => (!v.lang || v.lang === filmLang) && (!hosted || voices.data?.configured[v.provider]));
   // the saved default, unless it doesn't speak the film's language (an ElevenLabs default for a Chinese film, on a
   // service whose default is English): then the first voice made for that language
@@ -203,16 +203,16 @@ export function Home({ openSettings, prefsStamp }: { openSettings: (section?: st
             <fieldset>
               <legend className="fs-label">{t('home.lang')}</legend>
               <div className="flex flex-wrap gap-1.5" role="radiogroup">
-                {(['zh', 'en'] as const).map((l) => <button key={l} type="button" role="radio" aria-checked={filmLang === l} className="fs-chip" onClick={() => { setLang(l); setVoice(undefined); }}>{t(l === 'zh' ? 'home.langZh' : 'home.langEn')}</button>)}
+                {(['ja', 'en', 'zh'] as const).map((l) => <button key={l} type="button" role="radio" lang={l} aria-checked={filmLang === l} className="fs-chip" onClick={() => { setLang(l); setVoice(undefined); }}>{t(l === 'ja' ? 'home.langJa' : l === 'zh' ? 'home.langZh' : 'home.langEn')}</button>)}
               </div>
             </fieldset>
           </div>
           <div>
             <label htmlFor="voice" className="fs-label">{t('home.voice.label')}</label>
-            <VoicePicker voices={voiceList} problems={hosted ? undefined : voices.data?.problems} value={voiceId} onChange={setVoice} onAdded={() => voices.reload()} unconfigured={voices.data && !hosted ? (['volcengine', 'elevenlabs'] as const).filter((p) => !voices.data!.configured[p]) : []} />
+            <VoicePicker voices={voiceList} problems={hosted ? undefined : voices.data?.problems} value={voiceId} onChange={setVoice} onAdded={() => voices.reload()} unconfigured={voices.data && !hosted ? VOICE_SERVICES.filter((p) => !voices.data!.configured[p]) : []} />
             {voiceNoKey && picked && (
               <p className="mt-1.5 text-[12px] text-ink-2">
-                {t('home.voice.needKey', { service: picked.provider === 'volcengine' ? t('home.voice.volcengine') : 'ElevenLabs' })}
+                {t('home.voice.needKey', { service: voiceServiceName(picked.provider) })}
                 <button type="button" className="ml-1 text-accent-ink underline-offset-2 hover:underline" onClick={() => openSettings('voice')}>{t('home.voice.needKeyLink')}</button>
               </p>
             )}

@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, AudioLines, Boxes, Check, CircleAlert, FolderOpen, Globe, KeyRound, Monitor, NotebookPen, Search, SlidersHorizontal, Trash2, X, type LucideIcon } from 'lucide-react';
 import { client, hosted, type ModelInfo, type PublicSettings, type SettingsPatch } from '../lib/client';
 import { forgetVoices, useLoad } from '../lib/hooks';
-import { t, useT, type MessageKey, getLocale } from '../i18n';
+import { t, useT, type MessageKey } from '../i18n';
+import { APIROUTER_SIGNUP } from '../lib/apirouter';
 import { ProviderLogo } from '../components/ProviderLogo';
-import { AddVoice, PlayButton, usePreview, VoiceProblem } from '../components/VoicePicker';
+import { AddVoice, PlayButton, usePreview, voiceLogo, VoiceProblem } from '../components/VoicePicker';
 import { CustomForm, ProviderDetail, ProviderList, type ProviderView } from './ProviderSettings';
 import { PreferenceSettings } from './PreferenceSettings';
 
@@ -25,11 +26,15 @@ interface Section {
   detail: (c: Ctx, open: string | undefined, setOpen: (id: string | undefined) => void) => React.ReactNode;
 }
 
-// Volcengine first in Chinese; in English ElevenLabs first, Volcengine's voices speaking only Chinese
+// the OpenAI-compatible service first (APIRouter by default: it speaks every language, and an empty key means the
+// APIRouter model key), then ElevenLabs; Volcengine last, its voices speaking only Chinese
 const VOICES = [
-  { id: 'volcengine', key: 'volcengine' as const, url: 'https://console.volcengine.com/speech/app', hint: 'API Key / AppID:Token' },
+  { id: 'openai', key: 'openai' as const, url: APIROUTER_SIGNUP, hint: 'sk-…' },
   { id: 'elevenlabs', key: 'elevenlabs' as const, url: 'https://elevenlabs.io/app/settings/api-keys', hint: 'sk_…' },
+  { id: 'volcengine', key: 'volcengine' as const, url: 'https://console.volcengine.com/speech/app', hint: 'API Key / AppID:Token' },
 ];
+/** a voice service can narrate: its own key, or for the OpenAI-compatible one the APIRouter model key */
+const voiceOn = (s: PublicSettings, key: (typeof VOICES)[number]['key']) => !!s.tts[key] || (key === 'openai' && !!s.keys.apirouter);
 
 // the web search the research uses before a storyboard; reading pages needs no key, searching needs one of these
 const SEARCH = [
@@ -63,7 +68,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'voice', icon: AudioLines, label: 'settings.nav.voice',
-    list: (c) => ({ items: (getLocale() === 'en' ? [...VOICES].reverse() : VOICES).map((v) => ({ id: v.id, name: t(`settings.voice.${v.id}` as MessageKey), logo: v.id, on: !!c.s.tts[v.key] })) }),
+    list: (c) => ({ items: VOICES.map((v) => ({ id: v.id, name: t(`settings.voice.${v.id}` as MessageKey), logo: voiceLogo(v.key), on: voiceOn(c.s, v.key) })) }),
     detail: (c, open) => { const v = VOICES.find((x) => x.id === open) ?? VOICES[0]; return <VoiceDetail key={v.id} v={v} c={c} />; },
   },
   { id: 'preferences', icon: NotebookPen, label: 'settings.nav.preferences', hosted: true, detail: (c) => <PreferenceSettings s={c.s} patch={c.patch} /> },
@@ -105,13 +110,13 @@ function SecretField({ id, label, saved, hint, onSave }: { id: string; label: st
 }
 
 function VoiceDetail({ v, c }: { v: (typeof VOICES)[number]; c: Ctx }) {
-  const on = !!c.s.tts[v.key];
+  const on = voiceOn(c.s, v.key);
   // a saved ElevenLabs key is tried by listing its voices, so a wrong key or a missing permission is said right here
   const voices = useLoad(() => (v.id === 'elevenlabs' && c.s.tts.elevenlabs ? client.voices() : Promise.resolve(undefined)), [v.id, c.s.tts.elevenlabs]);
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex items-start gap-3.5 border-b border-line pb-5 pl-7 pr-14 pt-6">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-paper"><ProviderLogo id={v.id} size={24} /></span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-paper"><ProviderLogo id={voiceLogo(v.key)} size={24} /></span>
         <div className="min-w-0 flex-1">
           <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[17px] font-semibold leading-tight text-ink">
             {t(`settings.voice.${v.id}` as MessageKey)}
@@ -122,6 +127,7 @@ function VoiceDetail({ v, c }: { v: (typeof VOICES)[number]; c: Ctx }) {
       </header>
       <div className="space-y-4 px-7 py-6">
         <SecretField id={`tts-${v.id}`} label={t('providers.key')} saved={c.s.tts[v.key]} hint={v.hint} onSave={(x) => c.patch({ tts: { [v.key]: x } })} />
+        {v.id === 'openai' && !c.s.tts.openai && <p className="text-[12.5px] leading-relaxed text-ink-3">{t('settings.voice.openaiEmpty')}</p>}
         {on && <VoiceProblem problems={voices.data?.problems} />}
         {!on && <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex text-[12.5px] text-accent-ink hover:underline">{t('providers.getKey', { name: t(`settings.voice.${v.id}` as MessageKey) })} ↗</a>}
         <p className="text-[12.5px] leading-relaxed text-ink-3">{t('settings.voice.desc')}</p>
@@ -197,8 +203,8 @@ function General({ c }: { c: Ctx }) {
         <h4 id="sec-lang" className="text-[13px] font-semibold text-ink">{t('settings.language.title')}</h4>
         <p className="mt-1 text-[12.5px] text-ink-3">{t('settings.language.desc')}</p>
         <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-labelledby="sec-lang">
-          {(['auto', 'zh', 'en'] as const).map((p) => (
-            <button key={p} type="button" role="radio" aria-checked={(c.s.locale ?? pref) === p} className="fs-chip" onClick={() => { setPref(p); void c.patch({ locale: p }); }}>{t(`settings.language.${p}`)}</button>
+          {(['auto', 'ja', 'en', 'zh'] as const).map((p) => (
+            <button key={p} type="button" role="radio" lang={p === 'auto' ? undefined : p} aria-checked={(c.s.locale ?? pref) === p} className="fs-chip" onClick={() => { setPref(p); void c.patch({ locale: p }); }}>{t(`settings.language.${p}`)}</button>
           ))}
         </div>
       </section>

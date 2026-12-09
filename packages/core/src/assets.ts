@@ -118,10 +118,10 @@ const contentHash = (data: Uint8Array) => crypto.createHash('sha256').update(dat
  *  out (the grid then shows the picture itself) */
 export function prepareAsset(a: NewUserAsset) {
   const shown = line(a.name, 80) || 'file';
-  if (a.data.byteLength > ASSET_BYTES) throw new Error(tr(`「${shown}」超过 10MB，换个小一点的图`, `“${shown}” is over 10 MB. Try a smaller picture.`));
+  if (a.data.byteLength > ASSET_BYTES) throw new Error(tr(`「${shown}」超过 10MB，换个小一点的图`, `“${shown}” is over 10 MB. Try a smaller picture.`, `「${shown}」は 10MB を超えています。もっと小さい画像を使ってください。`));
   const s = sniff(a.data);
-  if (s === 'svg') throw new Error(tr(`「${shown}」这个 SVG 读不干净，导出成 PNG 再试`, `“${shown}” is an SVG that can't be read cleanly. Export it as a PNG and try again.`));
-  if (!s) throw new Error(tr(`「${shown}」不是 PNG、JPEG、WebP、GIF 或 SVG 图片`, `“${shown}” isn't a PNG, JPEG, WebP, GIF or SVG picture.`));
+  if (s === 'svg') throw new Error(tr(`「${shown}」这个 SVG 读不干净，导出成 PNG 再试`, `“${shown}” is an SVG that can't be read cleanly. Export it as a PNG and try again.`, `「${shown}」は正しく読み込めない SVG です。PNG に書き出してからもう一度お試しください。`));
+  if (!s) throw new Error(tr(`「${shown}」不是 PNG、JPEG、WebP、GIF 或 SVG 图片`, `“${shown}” isn't a PNG, JPEG, WebP, GIF or SVG picture.`, `「${shown}」は PNG、JPEG、WebP、GIF、SVG のいずれの画像でもありません。`));
   let thumb: { data: Uint8Array; type: UserAssetType } | undefined;
   if (a.thumb && a.thumb.byteLength <= ASSET_THUMB_BYTES) {
     const t = sniff(a.thumb);
@@ -153,7 +153,7 @@ export function addAsset(dir: string, a: NewUserAsset | Prepared): UserAsset {
     save(dir, assets);
     return same;
   }
-  if (assets.length >= USER_ASSETS_MAX) throw new Error(tr(`一个视频最多 ${USER_ASSETS_MAX} 个素材，先删掉几个`, `A film holds at most ${USER_ASSETS_MAX} pictures. Remove some first.`));
+  if (assets.length >= USER_ASSETS_MAX) throw new Error(tr(`一个视频最多 ${USER_ASSETS_MAX} 个素材，先删掉几个`, `A film holds at most ${USER_ASSETS_MAX} pictures. Remove some first.`, `1本の動画に使える素材は ${USER_ASSETS_MAX} 個までです。先にいくつか削除してください。`));
   const file = `${slug(p.name)}-${p.hash}.${p.type}`;
   writeIn(dir, `${USER_ASSETS_DIR}/${file}`, p.data);
   const asset: UserAsset = { file, name: p.name || file, note: p.note, type: p.type, w: p.w, h: p.h, alpha: p.alpha, bytes: p.data.byteLength, addedAt: new Date().toISOString() };
@@ -171,7 +171,7 @@ function keepThumb(dir: string, file: string, t: { data: Uint8Array; type: UserA
   return rel;
 }
 
-const notFound = (file: string) => new Error(tr(`素材「${file}」不存在`, `Picture “${file}” not found`));
+const notFound = (file: string) => new Error(tr(`素材「${file}」不存在`, `Picture “${file}” not found`, `素材「${file}」が見つかりません`));
 
 /** a picture's name or note changed; its file stays */
 export function updateAsset(dir: string, file: string, patch: { name?: string; note?: string }): UserAsset {

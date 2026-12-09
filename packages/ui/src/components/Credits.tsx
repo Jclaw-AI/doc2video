@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ArrowUpRight, Coins, X } from 'lucide-react';
 import { hosted, shortOf } from '../lib/client';
 import { finished, isWorking, money, type RunView } from '../lib/run';
-import { useT } from '../i18n';
+import { intlTag, useT } from '../i18n';
 
 /** a hosted service's credits, read on load, every half minute and whenever the tab comes back into view (a film spends
  * as it is made); null without billing or until the first read */
@@ -42,22 +42,22 @@ export function useFilmCredits(project: string, run: RunView) {
 /** what a film has spent, as a line of text: on a hosted service its credits, never money; elsewhere what it cost.
  * null until a hosted service has answered, or without billing */
 export function useSpent(project: string, run: RunView) {
-  const { t, locale } = useT();
+  const { t } = useT();
   const v = useFilmCredits(project, run);
   if (!hosted) return money(run.cost);
-  return v == null ? null : t('common.credits', { n: v.spent.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US') });
+  return v == null ? null : t('common.credits', { n: v.spent.toLocaleString(intlTag()) });
 }
 
 /** on a hosted service, what this film has spent; its admins also see what it cost the service. Until the film is first
  *  ready it says nothing of credits: a count running up through the storyboard read as a film costing far more than it
  *  does, and a quote reads as a promise of what a film costs, which no one can know before it is made (2026-10-29) */
 export function FilmCredits({ project, run }: { project: string; run: RunView }) {
-  const { t, locale } = useT();
+  const { t } = useT();
   const v = useFilmCredits(project, run);
   if (!v) return null;
   const making = !finished(run);
   if (making && v.cost == null) return null;
-  const fmt = (n: number) => n.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US');
+  const fmt = (n: number) => n.toLocaleString(intlTag());
   const cost = v.cost != null ? money({ amount: v.cost, currency: 'USD' }) : '';
   return (
     <span className="shrink-0 text-[12.5px] text-ink-3 tabular" title={t(making ? 'common.filmCostTitle' : 'common.filmSpentTitle')}>
@@ -70,12 +70,12 @@ export function FilmCredits({ project, run }: { project: string; run: RunView })
 /** the balance, quiet in the top bar: what is left to spend, only to read (billing is in the account menu); below a
  * minute of film it says so. A div, not a span: the Cloud shell hides the header's titled spans (the email) */
 export function Credits() {
-  const { t, locale } = useT();
+  const { t } = useT();
   const state = useCredits();
   const credits = hosted?.credits;
   if (!credits || !state) return null;
   const low = state.available < state.perMinute;
-  const fmt = (n: number) => Math.max(0, n).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US');
+  const fmt = (n: number) => Math.max(0, n).toLocaleString(intlTag());
   return (
     <div title={t('common.creditsTitle')}
       className={`hidden h-8 shrink-0 cursor-default select-none items-center gap-2 rounded-lg border px-2.5 text-[12.5px] tabular-nums sm:inline-flex ${low ? 'border-seal/40 text-seal' : 'border-line text-ink-2'}`}>
@@ -128,13 +128,13 @@ export function ShortNotice({ project, run }: { project: string; run: RunView })
   const s = useShort(project, run);
   const url = hosted?.credits?.url;
   if (!s || !url) return null;
-  const fmt = (n: number) => Math.max(0, n).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US');
+  const fmt = (n: number) => Math.max(0, n).toLocaleString(intlTag());
   const said = t(s.kind === 'goAhead' ? 'common.short.goAhead' : s.kind === 'stopped' ? 'common.short.stopped' : 'common.short.step', { need: fmt(s.needed), have: fmt(s.available) });
   return (
     <div className="flex items-start gap-3 border-b border-line bg-seal-soft/50 px-5 py-3 animate-rise" role="alert">
       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-seal-soft text-seal" aria-hidden><Coins size={13} /></span>
       <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-2">
-        <strong className="mr-1.5 font-semibold text-ink">{t('common.short.title')}</strong>{said}{locale === 'zh' ? '' : ' '}{t('common.short.back')}
+        <strong className="mr-1.5 font-semibold text-ink">{t('common.short.title')}</strong>{said}{locale === 'en' ? ' ' : ''}{t('common.short.back')}
       </p>
       <a className="fs-btn fs-btn-accent fs-btn-sm shrink-0" href={url} target="_blank" rel="noopener">{t('common.short.topUp')}<ArrowUpRight size={13} aria-hidden /></a>
       {s.kind === 'step' && (

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import { tr } from './i18n.js';
+import type { Locale } from './types.js';
 
 export type MaterialKind = 'text' | 'image' | 'document';
 export interface PreparedMaterial { name: string; kind: MaterialKind; parsedTo?: string; pages?: number; chars: number; warning?: string }
@@ -36,8 +37,9 @@ type ImageSink = (data: Uint8Array, ext: string) => string | undefined;
 const LABELS = {
   zh: { page: (n: number, title?: string) => `第 ${n} 页${title ? `：${title}` : ''}`, notes: '备注：' },
   en: { page: (n: number, title?: string) => `Page ${n}${title ? `: ${title}` : ''}`, notes: 'Notes: ' },
-};
-export type MaterialLang = keyof typeof LABELS;
+  ja: { page: (n: number, title?: string) => `${n} ページ目${title ? `：${title}` : ''}`, notes: 'ノート：' },
+} satisfies Record<Locale, unknown>;
+export type MaterialLang = Locale;
 
 /**
  * The documents of a folder parsed to Markdown (parseMaterials). With the network taken away (a hosted sandbox) the
@@ -117,11 +119,11 @@ export async function parseMaterials(dir: string, lang: MaterialLang = 'en'): Pr
       const r = ext === 'pdf' ? await parsePdf(buf, L) : ext === 'docx' ? await parseDocx(buf, sink) : ext === 'pptx' ? await parsePptx(buf, sink, L) : await parseEpub(buf);
       const body = tidy(r.markdown);
       fs.writeFileSync(outPath, header(name, r.pages) + `# ${base}\n\n` + body + '\n');
-      const warning = r.warning ?? (body.trim() ? undefined : tr('没有提取到文字', 'no text found'));
+      const warning = r.warning ?? (body.trim() ? undefined : tr('没有提取到文字', 'no text found', 'テキストが見つかりません'));
       files.push({ name, kind: 'document', parsedTo: out, pages: r.pages, chars: body.length, warning });
     } catch (e) {
       outputs.delete(out);
-      files.push({ name, kind: 'document', chars: 0, warning: tr(`解析失败：${(e as Error).message}`, `couldn't parse: ${(e as Error).message}`) });
+      files.push({ name, kind: 'document', chars: 0, warning: tr(`解析失败：${(e as Error).message}`, `couldn't parse: ${(e as Error).message}`, `解析に失敗しました：${(e as Error).message}`) });
     }
   }
 
@@ -232,7 +234,7 @@ async function parsePdf(buf: Buffer, L: (typeof LABELS)[MaterialLang]): Promise<
       flush();
     });
     const warning = chars / Math.max(totalPages, 1) < SPARSE_CHARS_PER_PAGE
-      ? tr(`几乎没有可提取的文字（${chars} 字 / ${totalPages} 页），可能是扫描件；需要 OCR 后再用`, `almost no extractable text (${chars} characters / ${totalPages} pages); it may be a scan and needs OCR first`) : undefined;
+      ? tr(`几乎没有可提取的文字（${chars} 字 / ${totalPages} 页），可能是扫描件；需要 OCR 后再用`, `almost no extractable text (${chars} characters / ${totalPages} pages); it may be a scan and needs OCR first`, `抽出できるテキストがほとんどありません（${chars} 文字 / ${totalPages} ページ）。スキャンした文書の可能性があるため、先に OCR が必要です`) : undefined;
     return { markdown: out.join('\n\n'), pages: totalPages, warning };
   } finally {
     await (pdf as unknown as { destroy?: () => Promise<void> }).destroy?.();
@@ -389,7 +391,7 @@ async function parseEpub(buf: Buffer): Promise<Parsed> {
   const container = (await zip.file('META-INF/container.xml')?.async('string')) ?? '';
   const opfPath = attr(/<rootfile\b[^>]*>/.exec(container)?.[0] ?? '', 'full-path');
   const opf = opfPath ? await zip.file(opfPath)?.async('string') : undefined;
-  if (!opfPath || !opf) throw new Error(tr('不是有效的 EPUB（缺少 OPF）', 'not a valid EPUB (no OPF)'));
+  if (!opfPath || !opf) throw new Error(tr('不是有效的 EPUB（缺少 OPF）', 'not a valid EPUB (no OPF)', '有効な EPUB ではありません（OPF がありません）'));
   const manifest = new Map<string, string>();
   for (const m of opf.matchAll(/<item\b[^>]*>/g)) {
     const id = attr(m[0], 'id'), href = attr(m[0], 'href');
