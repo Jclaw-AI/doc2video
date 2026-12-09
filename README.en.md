@@ -13,7 +13,7 @@
 
 <p align="center"><a href="README.md">日本語</a> · <b>English</b> · <a href="#getting-started">Getting started</a> · <a href="https://jclawai.net">jclawai.net</a></p>
 
-> doc2video is JClawAI's Japanese-first rework of [Frametell](https://github.com/sitor-ai/frametell), the open-source project by Sitor AI (AGPL-3.0). Thanks to its authors. doc2video is an independent project, not affiliated with Sitor AI.
+> doc2video is an independent derivative of [Frametell](https://github.com/sitor-ai/frametell) (© Hangzhou Sitor Cloud Technology Co., Ltd., AGPL-3.0-only), forked from commit `2fe598d` and modified by JClawAI for Japanese. It is not an official or Japanese edition of Frametell, is not affiliated with Sitor AI, and is not endorsed by them. Thanks to its authors.
 
 ## Features
 
@@ -86,9 +86,14 @@ Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Re
 
 ## License
 
-[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). You may use, modify and run it, commercially too. If you let others use a modified version over a network, you must offer them its source under the same license.
+[GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only).
 
-Copyright © 2026 JClawAI. Frametell, which doc2video is based on, is Copyright © 2026 Sitor AI. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **From v0.2.0** the license changes from Apache-2.0 to AGPL-3.0-only, as a modified version of Frametell. **v0.1.0 and earlier** (the Python version) stay Apache-2.0.
+- Using it on your machine, running it inside your company, and publishing or selling the videos you make are unrestricted; the videos themselves are not covered by the AGPL.
+- If you distribute a modified version, or **let others use it as a network service**, you must offer those users the corresponding source, modifications included, under the AGPL-3.0.
+- Mark your modifications and their dates (AGPL section 5).
+
+Copyright © 2026 JClawAI. Frametell, which doc2video is based on, is Copyright © 2026 Hangzhou Sitor Cloud Technology Co., Ltd. (Sitor AI). See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

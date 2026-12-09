@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026 JClawAI (https://jclawai.net)
 import type zh from '../zh/workbench';
 
 const ja: typeof zh = {

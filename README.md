@@ -13,7 +13,7 @@
 
 <p align="center"><b>日本語</b> · <a href="README.en.md">English</a> · <a href="#はじめかた">はじめかた</a> · <a href="https://jclawai.net">jclawai.net</a></p>
 
-> doc2video は、Sitor AI のオープンソースプロジェクト [Frametell](https://github.com/sitor-ai/frametell)（AGPL-3.0）をもとに、JClawAI が日本語向けに作り直したものです。上流の作者に感謝します。doc2video は Sitor AI とは関係のない独立したプロジェクトです。
+> doc2video は、[Frametell](https://github.com/sitor-ai/frametell)（© Hangzhou Sitor Cloud Technology Co., Ltd.、AGPL-3.0-only）のコミット `2fe598d` から派生し、JClawAI が日本語向けに改変した独立の派生プロジェクトです。Frametell の公式版や日本語版ではなく、Sitor AI とは関係がなく、その推奨・保証も受けていません。上流の作者に感謝します。
 
 ## 特長
 
@@ -96,9 +96,14 @@ Issue や Pull Request を歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) �
 
 ## ライセンス
 
-[GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）。自由に使い、改変し、商用でも動かせます。改変したものをネットワーク越しに他の人に使わせる場合は、改変後のソースコードを同じライセンスで公開する必要があります。
+[GNU Affero General Public License v3.0 only](LICENSE)（AGPL-3.0-only）。
 
-Copyright © 2026 JClawAI. 元になった Frametell は Copyright © 2026 Sitor AI です。[NOTICE](NOTICE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) もご覧ください。
+- **v0.2.0 から**、ライセンスは Apache-2.0 から AGPL-3.0-only に変わりました（Frametell の改変物のため）。**v0.1.0 以前**（Python 版）は引き続き Apache-2.0 です。
+- 自分のパソコンで使う、社内で動かす、作った動画を公開・販売する：制限はありません。作った動画そのものに AGPL はかかりません。
+- 改変したものを配布する場合や、**ネットワーク越しのサービスとして他の人に使わせる場合**は、その利用者に対応するソースコード（改変部分を含む）を AGPL-3.0 で提供する必要があります。
+- 改変した場合は、変更したことと日付をわかるように残してください（AGPL 第 5 条）。
+
+Copyright © 2026 JClawAI. 元になった Frametell は Copyright © 2026 Hangzhou Sitor Cloud Technology Co., Ltd.（Sitor AI）です。[NOTICE](NOTICE) と [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) もご覧ください。
 
 ---
 

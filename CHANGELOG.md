@@ -8,11 +8,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.2.0] - 2026-12-09
 
-doc2video を Sitor AI の [Frametell](https://github.com/sitor-ai/frametell) 0.8.0（コミット `2fe598d`、AGPL-3.0）をもとに作り直しました。 / doc2video is rebuilt on Sitor AI's [Frametell](https://github.com/sitor-ai/frametell) 0.8.0 (commit `2fe598d`, AGPL-3.0).
+doc2video を [Frametell](https://github.com/sitor-ai/frametell) 0.8.0（コミット `2fe598d`、© Hangzhou Sitor Cloud Technology Co., Ltd.、AGPL-3.0-only）から派生させ、作り直しました。Sitor AI とは関係のない独立した派生プロジェクトです。 / doc2video is rebuilt as an independent derivative of [Frametell](https://github.com/sitor-ai/frametell) 0.8.0 (commit `2fe598d`, © Hangzhou Sitor Cloud Technology Co., Ltd., AGPL-3.0-only); it is not affiliated with Sitor AI.
 
 ### 変更 / Changed
 - **破壊的変更 / Breaking:** Python の CLI（`doc2video report` / `interview`）を、Node.js のスタジオ（ブラウザ・デスクトップ）と `doc2video run` / `serve` に置き換えました。AI ディレクターが絵コンテを出して確認を待ち、ナレーション・各ページの作画・自己チェック・書き出しまで行います。Python 版は v0.1.0 のタグで入手できます。 / The Python CLI (`doc2video report` / `interview`) is replaced by a Node.js studio (browser and desktop) and `doc2video run` / `serve`: an AI director drafts a storyboard for approval, then writes and voices the narration, draws and checks every page, and renders. The Python version stays available at tag v0.1.0.
-- **破壊的変更 / Breaking:** ライセンスを Apache-2.0 から AGPL-3.0 に変更しました（Frametell の改変物のため）。v0.1.0 までのコードは Apache-2.0 のままです。 / The license changes from Apache-2.0 to AGPL-3.0, as a modified version of Frametell. Code up to v0.1.0 stays Apache-2.0.
+- **破壊的変更 / Breaking:** ライセンスを Apache-2.0 から AGPL-3.0-only に変更しました（Frametell の改変物のため）。v0.1.0 以前は Apache-2.0 のままです。AGPL では、改変したものを配布したり、ネットワーク越しのサービスとして提供したりする場合、その利用者にソースコードを提供する必要があります。手元や社内で使うだけなら、また作った動画には、この義務はかかりません。 / The license changes from Apache-2.0 to AGPL-3.0-only, as a modified version of Frametell; v0.1.0 and earlier stay Apache-2.0. Under the AGPL, distributing a modified version or offering it as a network service means offering its users the source; using it yourself, and the videos you make, carry no such duty.
 - **破壊的変更 / Breaking:** 設定は環境変数 `DOC2VIDEO_*` ではなく、スタジオの「設定」（`~/.doc2video/config.json`）か、`APIROUTER_API_KEY` などの環境変数で行います。 / Settings move to the studio's Settings (`~/.doc2video/config.json`) or variables such as `APIROUTER_API_KEY`, instead of the old `DOC2VIDEO_*` variables.
 
 ### 追加 / Added

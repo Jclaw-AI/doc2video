@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026 JClawAI (https://jclawai.net)
 // The narration services as the core uses them: which key and address each takes, and the tone a narrator is asked for.
 // The OpenAI-compatible service (APIRouter by default) needs no key of its own: with none set it speaks with the
 // APIRouter key the models use, so one key is enough for a whole film.

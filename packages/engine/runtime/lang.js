@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026 JClawAI (https://jclawai.net)
 /* Film language: which films are Japanese, what counts as CJK text, and the Japanese faces that stand in for the Chinese
  * ones. Shared by the browser (window.LANG, loaded by boot.js before look.js) and node (tools, tests).
  * A Japanese film (META.lang ja / ja-JP, or no lang and kana in its title) is drawn with <html lang="ja"> (boot.js), so

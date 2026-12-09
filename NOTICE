@@ -2,17 +2,33 @@ doc2video
 Copyright 2026 JClawAI (https://jclawai.net)
 
 doc2video is a modified version of Frametell
-(https://github.com/sitor-ai/frametell, imported at commit 2fe598d),
-Copyright 2026 Sitor AI (Hangzhou Sitor Cloud Technology Co., Ltd., https://sitor.ai).
+(https://github.com/sitor-ai/frametell), derived from commit 2fe598d
+(Frametell 0.8.0), Copyright 2026 Hangzhou Sitor Cloud Technology Co., Ltd.
+(Sitor AI, https://sitor.ai), licensed under the GNU Affero General Public
+License, version 3 only.
 
-Both Frametell and doc2video are licensed under the GNU Affero General Public
-License, version 3 only (see LICENSE). The changes JClawAI made are recorded in
-this repository's git history, starting after the commit "Import
-sitor-ai/frametell at 2fe598d", and summarized in CHANGELOG.md. Frametell's own
-changelog is kept in docs/frametell-CHANGELOG.md.
+doc2video is likewise licensed under AGPL-3.0-only (see LICENSE). Versions of
+doc2video up to and including v0.1.0 were a separate Python program under the
+Apache License 2.0 and remain so.
 
-"Frametell" and "帧言" are names of Sitor AI's product. doc2video is not
-affiliated with or endorsed by Sitor AI.
+Modifications (AGPL-3.0 section 5a), made by JClawAI starting 2026-12-09:
+- Renamed to doc2video; Frametell's name, logo, CLA, sponsor banners and
+  community links removed.
+- Japanese interface, messages and director prompts, with writing rules for
+  Japanese films; Japanese is the default film language.
+- Japanese fonts (Klee One, Noto Sans JP, Noto Serif JP), Japanese line
+  breaking and Japanese reading-speed estimates in the video engine.
+- APIRouter added as the default, configurable OpenAI-compatible provider.
+- Narration through OpenAI-compatible /audio/speech with estimated timings.
+- Community files, CI and release workflow adapted for JClawAI.
+The full record is this repository's git history after the commit
+"Import sitor-ai/frametell at 2fe598d", summarized in CHANGELOG.md.
+Frametell's own changelog is kept in docs/frametell-CHANGELOG.md.
+
+"Frametell" and "帧言" are names of Sitor AI's product. doc2video is an
+independent project; it is not an official version of Frametell and is not
+affiliated with or endorsed by Sitor AI or Hangzhou Sitor Cloud Technology
+Co., Ltd.
 
 Third-party software and fonts bundled with doc2video keep their own licenses;
 see THIRD_PARTY_NOTICES.md.

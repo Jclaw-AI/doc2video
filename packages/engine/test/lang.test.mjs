@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright 2026 JClawAI (https://jclawai.net)
 // Japanese films: the film's language picks the Japanese faces and <html lang="ja"> (boot.js, runtime/lang.js, look.js), its
 // narration is timed at a Japanese pace (timing.js), its lines break with Japanese kinsoku, and Chinese films stay as they were.
 import { test } from 'node:test';
