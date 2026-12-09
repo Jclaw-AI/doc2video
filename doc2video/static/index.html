@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doc2video</title>
+<style>
+  :root { --bg: #f6f7f9; --fg: #14171f; --muted: #5b6475; --card: #fff; --line: #dde1e8; --accent: #2e5bff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0e14; --fg: #e8ebf1; --muted: #9aa3b5; --card: #151a24; --line: #262d3b; --accent: #5c82ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  form, .job { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tabs label { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .tabs input { display: none; }
+  .tabs input:checked + span { color: var(--accent); font-weight: 600; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  label.field { display: block; font-size: 13px; color: var(--muted); }
+  input[type=text], select, input[type=file] { width: 100%; margin-top: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg); font: inherit; }
+  .interview-only { display: none; }
+  form[data-kind=interview] .interview-only { display: block; }
+  form[data-kind=interview] .report-only { display: none; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0; }
+  .bar div { height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+  .job h3 { margin: 0; font-size: 15px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .files a { margin-right: 12px; color: var(--accent); }
+  .error { color: #d33; }
+  video { width: 100%; border-radius: 8px; margin-top: 8px; background: #000; }
+</style>
+</head>
+<body>
+<main>
+  <h1>doc2video</h1>
+  <p class="lead">資料・スライド・英語インタビューを、日本語ナレーションと字幕付きの動画に。</p>
+
+  <form id="form" data-kind="report">
+    <div class="tabs">
+      <label><input type="radio" name="kind" value="report" checked><span>資料から動画</span></label>
+      <label><input type="radio" name="kind" value="interview"><span>インタビュー吹き替え</span></label>
+    </div>
+    <label class="field">ファイル
+      <input type="file" name="file" required>
+    </label>
+    <p class="muted report-only">.pptx / .docx / .pdf / .md / .txt / 画像</p>
+    <p class="muted interview-only">.mp4 / .mov / .mkv / .webm / .mp3 / .m4a / .wav</p>
+    <div class="row">
+      <label class="field">出力言語
+        <select name="lang">
+          <option value="ja">日本語</option><option value="en">English</option>
+          <option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="ko">한국어</option>
+        </select>
+      </label>
+      <label class="field report-only">スタイル
+        <input type="text" name="style" placeholder="例：ビジネス解説、社内研修">
+      </label>
+      <label class="field interview-only">元の言語
+        <input type="text" name="source_lang" value="en">
+      </label>
+    </div>
+    <div class="row report-only">
+      <label class="field">対象の視聴者
+        <input type="text" name="audience" placeholder="例：新入社員、経営層">
+      </label>
+    </div>
+    <div class="row interview-only">
+      <label class="field">文字起こし（任意 .srt / .vtt / .json）
+        <input type="file" name="transcript">
+      </label>
+      <label class="field">オプション<br>
+        <input type="checkbox" name="keep_original" checked> 元の音声を小さく残す<br>
+        <input type="checkbox" name="burn"> 字幕を映像に焼き込む
+      </label>
+    </div>
+    <button type="submit">動画を作成</button>
+  </form>
+
+  <div id="jobs"></div>
+</main>
+<script>
+const form = document.getElementById("form");
+const jobsEl = document.getElementById("jobs");
+form.addEventListener("change", (e) => {
+  if (e.target.name === "kind") form.dataset.kind = e.target.value;
+});
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = new FormData(form);
+  data.set("burn", form.burn.checked ? "true" : "false");
+  data.set("keep_original", form.keep_original.checked ? "true" : "false");
+  if (!form.transcript.files.length) data.delete("transcript");
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const res = await fetch("/api/jobs", { method: "POST", body: data });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail || res.statusText);
+    form.file.value = "";
+    refresh();
+  } catch (err) {
+    alert("エラー: " + err.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function el(tag, attrs = {}, text = "") {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function render(job) {
+  const card = el("div", { class: "job" });
+  card.append(el("h3", {}, `${job.kind === "report" ? "資料" : "インタビュー"} · ${job.input}`));
+  const status = { queued: "待機中", running: "処理中", done: "完了", error: "エラー" }[job.status] || job.status;
+  card.append(el("div", { class: job.status === "error" ? "error" : "muted" }, `${status} — ${job.message || ""}`));
+  const bar = el("div", { class: "bar" });
+  const fill = el("div");
+  fill.style.width = `${job.progress || 0}%`;
+  bar.append(fill);
+  card.append(bar);
+  if (job.status === "done") {
+    const video = (job.files || []).find((f) => f.endsWith(".mp4"));
+    if (video) card.append(el("video", { src: `/api/jobs/${job.id}/files/${video}`, controls: "" }));
+    const files = el("div", { class: "files" });
+    (job.files || []).forEach((f) => files.append(el("a", { href: `/api/jobs/${job.id}/files/${f}`, download: f }, f)));
+    card.append(files);
+  }
+  return card;
+}
+
+async function refresh() {
+  const res = await fetch("/api/jobs");
+  const { jobs } = await res.json();
+  jobsEl.replaceChildren(...jobs.map(render));
+  if (jobs.some((j) => j.status === "queued" || j.status === "running")) setTimeout(refresh, 1500);
+}
+refresh();
+</script>
+</body>
+</html>

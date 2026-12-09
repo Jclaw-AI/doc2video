@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doc2video"
+version = "0.1.0"
+description = "Turn documents, slides and English interviews into narrated, subtitled videos (Japanese by default)"
+readme = "README.en.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+  "Pillow>=10.1",
+  "requests>=2.31",
+  "pypdf>=4.0",
+]
+
+[project.optional-dependencies]
+web = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9"]
+dev = ["pytest>=8", "pyflakes>=3", "httpx>=0.27"]
+
+[project.scripts]
+doc2video = "doc2video.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Jclaw-AI/doc2video"
+
+[tool.setuptools]
+packages = ["doc2video"]
+
+[tool.setuptools.package-data]
+doc2video = ["static/*", "samples/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
