@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/Jclaw-AI/doc2video/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Jclaw-AI/doc2video/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0A0D14&color=00D2FF"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
-  <a href="https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=readme&utm_campaign=doc2video"><img alt="Powered by APIRouter" src="https://img.shields.io/badge/Powered_by-APIRouter-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
+  <a href="https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video"><img alt="Powered by APIRouter" src="https://img.shields.io/badge/Powered_by-APIRouter-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
   <a href="https://jclawai.net"><img alt="JClawAI" src="https://img.shields.io/badge/JClawAI-open_source-00D2FF?style=for-the-badge&labelColor=0A0D14"></a>
 </p>
 
@@ -101,7 +101,7 @@ Set these in `.env` or the environment. See [.env.example](.env.example) for all
 | `DOC2VIDEO_TTS_VOICES` | `alloy` | Comma-separated voices, one per speaker |
 | `DOC2VIDEO_STT_PROVIDER` / `DOC2VIDEO_STT_MODEL` | `openai` / `whisper-1` | Speech-to-text (`/audio/transcriptions`) |
 
-We recommend [APIRouter](https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=readme&utm_campaign=doc2video): one key for the major models. Official provider APIs and other compatible services work as well.
+We recommend [APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video): one key for the major models. Official provider APIs and other compatible services work as well.
 
 ## Development
 
@@ -129,4 +129,4 @@ For questions and discussion, join the [JClawAI community](https://jclawai.net).
   </picture>
 </a>
 
-Open source and community for AI builders in Japan. Powered by [APIRouter](https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=readme&utm_campaign=doc2video).
+Open source and community for AI builders in Japan. Powered by [APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video).

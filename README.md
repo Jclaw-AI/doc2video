@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/Jclaw-AI/doc2video/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Jclaw-AI/doc2video/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0A0D14&color=00D2FF"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
-  <a href="https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=readme&utm_campaign=doc2video"><img alt="Powered by APIRouter" src="https://img.shields.io/badge/Powered_by-APIRouter-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
+  <a href="https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video"><img alt="Powered by APIRouter" src="https://img.shields.io/badge/Powered_by-APIRouter-2E5BFF?style=for-the-badge&labelColor=0A0D14"></a>
   <a href="https://jclawai.net"><img alt="JClawAI" src="https://img.shields.io/badge/JClawAI-open_source-00D2FF?style=for-the-badge&labelColor=0A0D14"></a>
 </p>
 
@@ -119,7 +119,7 @@ doc2video serve --mock     # キーなしで画面を試す
 | `DOC2VIDEO_STT_PROVIDER` / `DOC2VIDEO_STT_MODEL` | `openai` / `whisper-1` | 文字起こし（`/audio/transcriptions`） |
 | `DOC2VIDEO_TTS_BASE_URL`、`DOC2VIDEO_STT_BASE_URL` | （空） | 音声合成・文字起こしだけ別の接続先にする場合 |
 
-おすすめは [APIRouter](https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=readme&utm_campaign=doc2video) です。1 つのキーで主要なモデルをまとめて使えます。もちろん各社の公式 API や、ほかの互換サービスもそのまま使えます。
+おすすめは [APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video) です。1 つのキーで主要なモデルをまとめて使えます。もちろん各社の公式 API や、ほかの互換サービスもそのまま使えます。
 
 ## しくみ
 
@@ -160,4 +160,4 @@ Issue や Pull Request を歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) �
   </picture>
 </a>
 
-日本の AI ビルダーのための、オープンソースとコミュニティ。 Powered by [APIRouter](https://apirouter.jp/register?aff=jclawai-doc2video&utm_source=github&utm_medium=readme&utm_campaign=doc2video).
+日本の AI ビルダーのための、オープンソースとコミュニティ。 Powered by [APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=readme&utm_campaign=doc2video).
