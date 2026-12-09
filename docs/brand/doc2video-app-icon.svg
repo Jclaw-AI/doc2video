@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="doc2video">
+  <!-- SPDX-License-Identifier: AGPL-3.0-only. Copyright 2026 JClawAI. The JClawAI "D_" mark (brand/repo-hero.py) on the macOS icon grid: an 824 px rounded square with a 100 px margin. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0A0D14"/>
+  <g transform="translate(100 100) scale(12.875)">
+    <g transform="translate(10.0 16.56140350877193) scale(0.7719298245614035)">
+      <path d="M4.5 0V40M4.5 4.5H23L30.5 12V28L23 35.5H4.5" fill="none" stroke="#E8ECF5" stroke-width="9" stroke-linecap="butt" stroke-linejoin="miter"/>
+      <rect x="43" y="34" width="14" height="6" fill="#00D2FF"/>
+    </g>
+  </g>
+</svg>
