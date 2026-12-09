@@ -43,16 +43,25 @@ export function linkProject(dir) {
 const OPENING = {
   zh: { title: '未命名视频', __SECTION__: '开场', __HELLO__: '大家好，这一篇我们来聊：', __TOPIC__: '__TITLE__。', __ASK__: '先从一个问题说起。' },
   en: { title: 'Untitled video', __SECTION__: 'Opening', __HELLO__: 'Hi, in this one we talk about:', __TOPIC__: '__TITLE__.', __ASK__: 'Let’s start with a question.' },
+  ja: { title: '無題の動画', __SECTION__: 'オープニング', __HELLO__: 'こんにちは。今回のテーマは、', __TOPIC__: '「__TITLE__」です。', __ASK__: 'まずは、ひとつの問いから始めましょう。' },
 };
 
-/** Scaffold a new project from the template; `lang` is the film's language (zh or en, default zh). */
+/** The template's opening for a film language (a BCP 47 tag): zh-* → zh, ja-* → ja, anything else → en. */
+export const openingLang = (lang = 'zh') => { const l = String(lang || 'zh').toLowerCase(); return /^(zh|cmn|yue)([-_]|$)/.test(l) ? 'zh' : /^(ja|jpn)([-_]|$)/.test(l) ? 'ja' : 'en'; };
+
+/** Scaffold a new project from the template; `lang` is the film's language (a BCP 47 tag: zh, ja, en or another, default zh).
+ *  zh: the template as it is; ja and every other language: its opening (en for a language without one), META.lang and <html lang>. */
 export function createProject(dir, { title, style = 'study', lang = 'zh', portrait = false } = {}) {
-  const { title: untitled, ...words } = OPENING[lang] ?? OPENING.zh;
+  const key = openingLang(lang);
+  const { title: untitled, ...words } = OPENING[key];
+  const tag = key === 'zh' ? null : key === 'ja' ? 'ja' : String(lang || 'en');
   fs.mkdirSync(path.join(dir, 'pages'), { recursive: true });
   for (const f of ['index.html', 'script.js', 'pages/p01.js']) {
     let src = fs.readFileSync(path.join(ENGINE_DIR, 'template', f), 'utf8');
     for (const [k, v] of Object.entries(words)) src = src.replaceAll(k, v);
-    fs.writeFileSync(path.join(dir, f), src.replaceAll('__TITLE__', title || untitled).replace("  const META = {", `  const META = {\n    style: '${style}',${portrait ? '\n    portrait: true,' : ''}`));
+    src = src.replaceAll('__TITLE__', title || untitled).replace("  const META = {", `  const META = {\n    style: '${style}',${tag ? `\n    lang: ${JSON.stringify(tag)},` : ''}${portrait ? '\n    portrait: true,' : ''}`);
+    if (tag) src = src.replace('<html lang="zh-CN">', `<html lang="${tag.replace(/[^A-Za-z0-9-]/g, '')}">`);
+    fs.writeFileSync(path.join(dir, f), src);
   }
   fs.writeFileSync(path.join(dir, '.gitignore'), 'engine\nengine_modules\nout/\n.studio/\n');
   linkProject(dir);

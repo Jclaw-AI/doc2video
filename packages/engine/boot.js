@@ -24,8 +24,17 @@
     '@fontsource/jetbrains-mono/400.css', '@fontsource/jetbrains-mono/600.css',
     '@fontsource/caveat/500.css', '@fontsource/caveat/700.css',
     '@fontsource/fredoka/500.css', '@fontsource/fredoka/600.css',   // rounded numerals for illustrated styles
-  ].map((f) => NM + f).concat(KIT + 'runtime/base.css');
+  ].map((f) => NM + f);
   const meta = (window.SCRIPT && SCRIPT.META) || {};
+  // a Japanese film (META.lang ja / ja-JP; no lang and kana in the title): <html lang="ja">, so Chrome draws Japanese glyph
+  // variants and breaks lines the Japanese way, and the Japanese faces (runtime/lang.js puts them in front of the Chinese
+  // ones; kept in step with its CSS_JA). Every other film keeps its page's own lang and fonts.
+  const ja = meta.lang ? /^(ja|jpn)([-_]|$)/i.test(String(meta.lang)) : /[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]/.test(String(meta.title || ''));
+  if (ja) {
+    document.documentElement.lang = 'ja';
+    css.push(...['klee-one/400.css', 'klee-one/600.css', 'noto-sans-jp/wght.css', 'noto-serif-jp/wght.css'].map((f) => `${KIT}styles/_fonts/${f}`));
+  }
+  css.push(KIT + 'runtime/base.css');
   // style pack: META.style = 'warm-story' → styles/warm-story/style.css (after base.css) + style.js (before the runtime)
   const style = meta.style || 'study';
   css.push(`${KIT}styles/${style}/style.css`);
@@ -34,7 +43,7 @@
   css.push(...(look.css || []).map((f) => `${KIT}styles/${f}`));
   const libs = (meta.libs || []).map((f) => NM + f);
   css.push(...libs.filter((f) => f.endsWith('.css')));
-  const js = [NM + 'roughjs/bundled/rough.js', `${KIT}styles/${style}/style.js`, `${KIT}runtime/look.js`]
+  const js = [NM + 'roughjs/bundled/rough.js', `${KIT}runtime/lang.js`, `${KIT}styles/${style}/style.js`, `${KIT}runtime/look.js`]
     .concat(['timing', 'core', 'text', 'doodles', 'widgets', 'live', 'tokens', 'shell3d', 'three', 'media', 'player', 'deck'].map((f) => `${KIT}runtime/${f}.js`))
     .concat((meta.vendor || []).map((v) => `${KIT}vendor/${v}.js`))
     .concat(libs.filter((f) => !f.endsWith('.css')))

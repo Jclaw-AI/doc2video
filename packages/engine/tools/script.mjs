@@ -17,7 +17,7 @@ const srtTime = (t) => {
 
 const md = [];
 md.push(`# 口播脚本 · ${META.title || ''}`, '');
-md.push(`> 总时长 **${mmss(duration)}**（${pages.length} 页）。语速按约 ${TIMING.CPS} 字/秒估算，每页讲完后留 **${L.gap} 秒空档**（画面停住、无字幕），方便你停顿或临场发挥。`);
+md.push(`> 总时长 **${mmss(duration)}**（${pages.length} 页）。语速按约 ${TIMING.isJa?.(META) ? TIMING.CPS_JA : TIMING.CPS} 字/秒估算，每页讲完后留 **${L.gap} 秒空档**（画面停住、无字幕），方便你停顿或临场发挥。`);
 md.push('> 时间码与视频画面、字幕完全对齐；每页画面的动画按下表每句话的起点触发。', '');
 md.push('## 分页总览', '', '| 页 | 时间段 | 章节 | 画面主题 |', '|---|---|---|---|');
 for (const p of pages) md.push(`| ${p.index + 1} | ${mmss(p.start)} – ${mmss(p.speechEnd)} | ${p.section} | ${p.title} |`);

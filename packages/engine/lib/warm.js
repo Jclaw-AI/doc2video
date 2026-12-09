@@ -10,6 +10,10 @@
   /** colour c darkened toward the palette ink by k (0..1) */
   const shade = (c, k = 0.2) => { const a = rgb(c), b = rgb('ink'); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`; };
   const fmt = (n) => (+n).toFixed(2);
+  // a Japanese film (runtime/lang.js): kana count as wide and the rounded labels take the Japanese hand face
+  const L = typeof LANG !== 'undefined' ? LANG : null;
+  const CJK = L ? L.CJK : /[㐀-鿿]/;
+  const ROUND = L ? L.stack('Fredoka, LXGW WenKai, sans-serif') : 'Fredoka, LXGW WenKai, sans-serif';
 
   /** entrance: rise 14px and fade over dur, ease-out; returns 0..1 */
   const enter = (lt, at, dur = 0.7) => ease.out(clamp((lt - at) / dur));
@@ -184,7 +188,7 @@
       s('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h * 0.26, rx: 18, fill: col('red') }, g);
       s('rect', { x: cx - w / 2, y: cy - h / 2 + h * 0.16, width: w, height: h * 0.1, fill: col('red') }, g);
       for (const dx of [-0.25, 0.25]) s('rect', { x: cx + dx * w - 7, y: cy - h / 2 - 16, width: 14, height: 34, rx: 7, fill: col('soft') }, g);
-      const t = s('text', { x: cx, y: cy + h * 0.24, 'text-anchor': 'middle', 'font-size': size * 0.34, 'font-family': 'Fredoka, LXGW WenKai, sans-serif', 'font-weight': 600, fill: col('ink') }, g);
+      const t = s('text', { x: cx, y: cy + h * 0.24, 'text-anchor': 'middle', 'font-size': size * 0.34, 'font-family': ROUND, 'font-weight': 600, fill: col('ink') }, g);
       return { update(lt) { const v = String(val(o.label, lt, '')); if (t.textContent !== v) t.textContent = v; } };
     });
   };
@@ -195,7 +199,7 @@
     return mount(this, o, (g) => {
       const size = o.size ?? 44, c = col(o.color || 'ink'), bg = col(o.bg || 'paper');
       const box = s('rect', { rx: size * 0.42, fill: bg, stroke: shade(o.bg || 'paper', 0.12), 'stroke-width': 2 }, g);
-      const t = s('text', { x: cx, y: cy + size * 0.36, 'text-anchor': 'middle', 'font-size': size, 'font-family': 'Fredoka, LXGW WenKai, sans-serif', 'font-weight': 600, fill: c }, g);
+      const t = s('text', { x: cx, y: cy + size * 0.36, 'text-anchor': 'middle', 'font-size': size, 'font-family': ROUND, 'font-weight': 600, fill: c }, g);
       const pad = size * 0.55;
       return {
         update(lt) {
@@ -208,7 +212,7 @@
           if (t.textContent !== v) {
             t.textContent = v;
             // width from character count (no layout reads in the frame loop): CJK ≈ 1em, latin/digits ≈ 0.58em
-            const em = [...v].reduce((a, ch) => a + (/[㐀-鿿]/.test(ch) ? 1 : 0.6), 0);
+            const em = [...v].reduce((a, ch) => a + (CJK.test(ch) ? 1 : 0.6), 0);
             const W = em * size + pad * 2;
             box.setAttribute('x', fmt(cx - W / 2)); box.setAttribute('y', fmt(cy - size * 0.62)); box.setAttribute('width', fmt(W)); box.setAttribute('height', fmt(size * 1.3));
           }

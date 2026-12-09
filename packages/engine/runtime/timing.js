@@ -1,6 +1,7 @@
 /* Speech timing: turns the script into absolute cue / page times. Shared by the browser and node tools. */
 (function (root) {
   const CPS = 4.3;       // spoken units per second (calm lecture pace)
+  const CPS_JA = 7.5;    // a Japanese film: kana and kanji spoken per second (kana carry less per character than hanzi)
   const BREATH = 0.3;    // pause after each cue
   const COMMA = 0.14;    // extra pause per inner comma/dash
   const LEAD = 0.5;      // page appears, then the first sentence starts
@@ -13,19 +14,23 @@
 
   /** Rough spoken length: a CJK character, kana or Hangul syllable = 1 unit, a word in any other script ~ its syllables,
    *  digits = 1 each. */
-  const SYLLABIC = /[一-鿿぀-ヿ가-힯]/;
-  function units(text) {
+  const SYLLABIC = /[一-鿿぀-ヿ가-힯ｦ-ﾟ]/;
+  /** a Japanese film (META.lang ja / ja-JP; no lang and kana in the title), as boot.js and runtime/lang.js tell it */
+  const isJa = (meta) => (meta && meta.lang ? /^(ja|jpn)([-_]|$)/i.test(String(meta.lang)) : /[぀-ヿㇰ-ㇿｦ-ﾟ]/.test(String((meta && meta.title) || '')));
+  /** ja: a CJK character weighs CPS / CPS_JA units, so a Japanese line runs at CPS_JA characters a second */
+  function units(text, ja = false) {
     let u = 0;
-    for (const ch of text) if (SYLLABIC.test(ch)) u += 1;
-    const words = text.replace(/[一-鿿぀-ヿ가-힯]/g, ' ').match(/[\p{L}\p{M}_]+/gu) || [];
+    const one = ja ? CPS / CPS_JA : 1;
+    for (const ch of text) if (SYLLABIC.test(ch)) u += one;
+    const words = text.replace(/[一-鿿぀-ヿ가-힯ｦ-ﾟ]/g, ' ').match(/[\p{L}\p{M}_]+/gu) || [];
     for (const w of words) u += Math.max(1, w.replace(/_/g, '').length / 3.2);
     u += (text.match(/\d/g) || []).length * 0.9;
     return u;
   }
   const commas = (text) => (text.slice(0, -1).match(/[，、；：——,]/g) || []).length;
 
-  function cueDur(text) {
-    return Math.max(1.3, units(text) / CPS + commas(text) * COMMA + BREATH);
+  function cueDur(text, ja = false) {
+    return Math.max(1.3, units(text, ja) / CPS + commas(text) * COMMA + BREATH);
   }
 
   /**
@@ -40,14 +45,14 @@
     if (idx < 0) return cue.start;   // unknown word: fall back to the cue onset rather than failing the page
     const ci = Array.from(cue.text.slice(0, idx)).length;
     if (cue.k && cue.k.length === chars.length) return (cue.audioAt ?? cue.start) + cue.k[ci];
-    const total = units(cue.text) || 1;
+    const total = units(cue.text, cue.ja) || 1;
     const spoken = (cue.dur ?? cue.end - cue.start) * 0.92;
-    return cue.start + (units(cue.text.slice(0, idx)) / total) * spoken;
+    return cue.start + (units(cue.text.slice(0, idx), cue.ja) / total) * spoken;
   }
 
   /** Display form for subtitles: drop trailing soft punctuation. */
   function subText(text) {
-    return text.replace(/[，。；：、,.;:]+$/u, '').replace(/——$/u, '');
+    return text.replace(/[，。；：、,.;:｡､]+$/u, '').replace(/——$/u, '');
   }
 
   // Real voice (voice.js from engine/tools/tts.mjs): cue length = trimmed audio + a natural pause, holds are capped,
@@ -60,6 +65,7 @@
     const voice = opts.voice || null;
     const V = { ...VOICE, ...(opts.pace || {}) };   // META.pace: { maxHold, gap } loosens a voiced film's pauses (tight by default)
     const gap = voice ? V.gap : opts.gap ?? GAP;
+    const ja = isJa(opts);   // opts is the film's META: a Japanese film is estimated at its own pace
     let t = 0;
     const out = pages.map((pg, idx) => {
       const start = t;
@@ -80,13 +86,13 @@
         if (v) {
           // the page's last cue: no hold, short pause — the page turn itself is the breath
           const lastCue = ci === pg.cues.length - 1;
-          const pause = lastCue ? VOICE.pageEnd : /[。？！?!.]$/.test(text) ? VOICE.stop : VOICE.comma, h = lastCue ? 0 : Math.min(hold, V.maxHold);
+          const pause = lastCue ? VOICE.pageEnd : /[。？！?!.｡]$/.test(text) ? VOICE.stop : VOICE.comma, h = lastCue ? 0 : Math.min(hold, V.maxHold);
           const cue = { text, sub: subText(text), start: ct, end: ct + v.d + pause * 0.9, hold: h, audio: v.f, audioAt: ct, dur: v.d, k: v.k };
           ct += v.d + pause + h;
           return cue;
         }
-        const d = cueDur(text);
-        const cue = { text, sub: subText(text), start: ct, end: ct + d - BREATH * 0.5, hold };
+        const d = cueDur(text, ja);
+        const cue = { text, sub: subText(text), start: ct, end: ct + d - BREATH * 0.5, hold, ...(ja ? { ja } : {}) };
         ct += d + hold;
         return cue;
       });
@@ -122,5 +128,5 @@
     })));
   }
 
-  root.TIMING = { CPS, BREATH, LEAD, GAP, FADE, END, FADE_OUT, CARD, TURNS, VOICE, units, cueDur, subText, wordTime, layout, sfxTimes };
+  root.TIMING = { CPS, CPS_JA, isJa, BREATH, LEAD, GAP, FADE, END, FADE_OUT, CARD, TURNS, VOICE, units, cueDur, subText, wordTime, layout, sfxTimes };
 })(typeof window !== 'undefined' ? window : globalThis);

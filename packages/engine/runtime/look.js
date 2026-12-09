@@ -14,10 +14,12 @@
   if (palette.paper) root.setProperty('--band-color', 'rgba(' + [1, 3, 5].map((i) => parseInt(palette.paper.slice(i, i + 2), 16)).join(', ') + ', 0.97)');
   for (const k of ['ink', 'soft', 'muted']) if (palette[k]) root.setProperty('--' + k, palette[k]);
   const fonts = look.fonts || {};
-  if (fonts.hand) root.setProperty('--hand', fonts.hand);
-  if (fonts.latin) root.setProperty('--latin', fonts.latin);
+  // a Japanese film puts the Japanese counterpart in front of each Chinese face (runtime/lang.js); others keep the stack
+  const stack = (s) => (window.LANG ? LANG.stack(s) : s);
+  if (fonts.hand) root.setProperty('--hand', stack(fonts.hand));
+  if (fonts.latin) root.setProperty('--latin', stack(fonts.latin));
   // the faces it names are loaded before the first frame, like a style's own (main.js reads EXTRA_FONTS)
-  const faces = [fonts.hand, fonts.latin].filter(Boolean).map((stack) => stack.split(',')[0].trim()).filter((f) => /^['"]/.test(f));
+  const faces = [fonts.hand, fonts.latin].filter(Boolean).map((s) => stack(s).split(',')[0].trim()).filter((f) => /^['"]/.test(f));
   window.EXTRA_FONTS = (window.EXTRA_FONTS || []).concat(...faces.map((f) => ['400 40px ' + f, '700 40px ' + f]));
   const line = look.line || {};
   if (line.rough != null) style.roughScale = line.rough;

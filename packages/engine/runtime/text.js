@@ -36,7 +36,10 @@
     return out;
   }
 
-  const CLOSE = /[，。、；：！？）》」』”’,.;:!?)\]…—%]/, OPEN = /[（《「『“‘(\[]/;
+  // a Japanese film adds the Japanese kinsoku marks (runtime/lang.js): small kana, ー, 々, ・, 】〕… never start a line
+  const JA = !!(window.LANG && LANG.ja);
+  const CLOSE = JA ? new RegExp('[，。、；：！？）》」』”’,.;:!?)\\]…—%' + LANG.CLOSE_JA + ']') : /[，。、；：！？）》」』”’,.;:!?)\]…—%]/;
+  const OPEN = JA ? new RegExp('[（《「『“‘(\\[' + LANG.OPEN_JA + ']') : /[（《「『“‘(\[]/;
   function spansFor(el, segs) {
     const spans = [];
     for (const sg of segs) {

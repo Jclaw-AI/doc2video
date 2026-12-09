@@ -44,12 +44,12 @@ const FACES_EN = /\b(stick ?figure|cartoon (?:man|woman|person|character)|mascot
 const residueEn = (s, words, filler) => { let r = String(s || '').toLowerCase(); for (const w of words) r = r.replace(new RegExp(`\\b${w}s?\\b`, 'g'), ''); return r.replace(filler, ''); };
 /** a storyboard is counted in words (English, and any language written with spaces) unless it is Chinese or Japanese: by
  *  its lang, or when it has none, by a CJK character in a page or beat */
-const isEnglish = (sb) => (sb.lang ? !/^(zh|ja)(-|$)/i.test(sb.lang) : !/[㐀-鿿]/.test(JSON.stringify(sb.pages)));
+const isEnglish = (sb) => (sb.lang ? !/^(zh|ja)(-|_|$)/i.test(sb.lang) : !/[㐀-鿿぀-ヿ]/.test(JSON.stringify(sb.pages)));
 
 const residue = (s, words, filler) => { let r = String(s || ''); for (const w of words) r = r.split(w).join(''); return r.replace(filler, ''); };
 /** on-screen length: a CJK character counts 1, a run of latin letters or digits counts 1 */
 const wordsIn = (t) => (String(t || '').match(/[\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*|\d+(?:[.,]\d+)*%?/gu) || []).length;
-const textUnits = (t) => (String(t || '').match(/[㐀-鿿]|[A-Za-z]+|\d+(?:[.,]\d+)*%?/g) || []).length;
+const textUnits = (t) => (String(t || '').match(/[㐀-鿿぀-ヿｦ-ﾟ]|[A-Za-z]+|\d+(?:[.,]\d+)*%?/g) || []).length;
 const textParts = (t) => String(t || '').split(/\s*[\/／|｜]\s*/).filter((x) => x.trim());
 
 // ── numbers: "60%", "30 年", "¥1000" on screen must be grounded in the source text (Chinese numerals count too) ──

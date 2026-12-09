@@ -4,6 +4,14 @@
   --latin: 'Caveat', 'LXGW WenKai', cursive;
   --mono: 'JetBrains Mono', 'SF Mono', monospace;
 }
+/* a Japanese film (<html lang="ja">, set by boot.js): Klee One, the Japanese hand LXGW WenKai was made from, in the hand
+ * slot, so kanji take their Japanese shapes. :where() keeps this at :root's weight: a style's own :root values still win. */
+:root:where(:lang(ja)) {
+  --hand: 'Klee One', 'LXGW WenKai', 'Hiragino Maru Gothic ProN', serif;
+  --latin: 'Caveat', 'Klee One', 'LXGW WenKai', cursive;
+}
+/* Japanese line breaking: strict kinsoku (no line starts with 、。」）ー or a small kana), for on-screen text and subtitles */
+:lang(ja) #frame { line-break: strict; word-break: normal; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #0c0b0a; overflow: hidden; }
 body.transparent, body.transparent #frame { background: transparent !important; }
