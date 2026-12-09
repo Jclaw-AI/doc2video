@@ -1,50 +1,35 @@
-name: Bug report
-description: Something doesn't work as it should
+name: 不具合報告 / Bug report
+description: 期待どおりに動かないときはこちら / Something is not working as expected
 labels: [bug]
 body:
   - type: textarea
     id: what
     attributes:
-      label: What happened
-      description: What you did, what you expected and what happened instead. Screenshots help.
+      label: 何が起きたか / What happened
+      description: エラーメッセージがあれば貼ってください（API キーは消してください） / Paste error messages, with API keys removed
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: 再現手順 / Steps to reproduce
       placeholder: |
-        1. Open …
-        2. Click …
-        3. See …
+        1.
+        2.
+        3.
     validations:
       required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した動作 / Expected behavior
   - type: input
     id: version
     attributes:
-      label: Version
-      description: The app version, or the commit if you built from source (`git rev-parse --short HEAD`).
-    validations:
-      required: true
-  - type: dropdown
-    id: where
-    attributes:
-      label: Where you run it
-      options:
-        - Desktop app (macOS)
-        - Desktop app (Windows)
-        - Browser (doc2video serve)
-        - Command line (doc2video run)
-    validations:
-      required: true
+      label: バージョン / Version
+      description: リリース番号またはコミット / Release or commit
   - type: input
-    id: model
+    id: env
     attributes:
-      label: Model and voice provider
-      placeholder: e.g. Claude Sonnet via OpenRouter, Volcengine TTS
-  - type: textarea
-    id: logs
-    attributes:
-      label: Logs
-      description: Any error text, or the project's log. Please remove API keys first.
-      render: text
+      label: 環境 / Environment
+      description: OS、ランタイム、使っている API（APIRouter / 公式 API など） / OS, runtime, API provider

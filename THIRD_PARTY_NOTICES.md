@@ -1,19 +1,19 @@
 # Third-party notices
 
-Frametell is licensed under the [AGPL-3.0](LICENSE). It is built on, and the desktop app ships, the open-source
-software below. Each keeps its own licence and copyright; the full texts are in each package (in the app, under
+doc2video (a modified version of Frametell by Sitor AI, see NOTICE) is licensed under the [AGPL-3.0](LICENSE). It is
+built on, and the desktop app ships, the open-source software below. Each keeps its own licence and copyright; the full texts are in each package (in the app, under
 `Resources/app/node_modules/<package>/`), and the licence comments of code bundled into the app's main process are kept
 in `Resources/app/dist/main.js.LEGAL.txt`.
 
 ## FFmpeg
 
-The desktop app runs FFmpeg as a separate program in `Resources/bin`. It is not part of Frametell. It is a static
+The desktop app runs FFmpeg as a separate program in `Resources/bin`. It is not part of doc2video. It is a static
 build with no nonfree parts, licensed under the **GNU General Public License v3**. Its licence, version, build
 configuration and where to get its source are in `Resources/bin/FFMPEG-NOTICE.txt` and `Resources/bin/COPYING.GPLv3`.
 
 - FFmpeg: <https://ffmpeg.org> (source: <https://ffmpeg.org/releases/>)
 - macOS builds: <https://ffmpeg.martin-riedl.de> (build script: <https://git.martin-riedl.de/ffmpeg/build-script>)
-- When run from source, Frametell uses the binary from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static)
+- When run from source, doc2video uses the binary from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static)
   (GPL-3.0-or-later), which the desktop app does not ship.
 
 ## Application runtime
@@ -38,7 +38,7 @@ configuration and where to get its source are in `Resources/bin/FFMPEG-NOTICE.tx
 | partial-json | MIT | <https://github.com/promplate/partial-json-parser-js> |
 | http-proxy-agent, https-proxy-agent | MIT | <https://github.com/TooTallNate/proxy-agents> |
 
-The Claude Agent SDK and the Codex SDK are optional runtimes that Frametell does not ship or load by default. If you
+The Claude Agent SDK and the Codex SDK are optional runtimes that doc2video does not ship or load by default. If you
 install them yourself, their own terms apply.
 
 ## Reading your material
@@ -80,6 +80,8 @@ package named.
 | Font | Used in | Source |
 | --- | --- | --- |
 | LXGW WenKai (霞鹜文楷), via lxgw-wenkai-webfont (MIT) | films | <https://github.com/lxgw/LxgwWenKai> |
+| Klee One (© The Klee Project Authors / Fontworks), via Fontsource | Japanese films | <https://github.com/fontworks-fonts/Klee> |
+| Noto Sans JP, Noto Serif JP (Noto project), via Fontsource | Japanese films | <https://github.com/notofonts/noto-cjk> |
 | Caveat | films | <https://github.com/googlefonts/caveat> |
 | Fredoka | films | <https://github.com/hafontia-zz/Fredoka> |
 | JetBrains Mono | films, studio | <https://github.com/JetBrains/JetBrainsMono> |

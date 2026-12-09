@@ -1,0 +1,18 @@
+doc2video
+Copyright 2026 JClawAI (https://jclawai.net)
+
+doc2video is a modified version of Frametell
+(https://github.com/sitor-ai/frametell, imported at commit 2fe598d),
+Copyright 2026 Sitor AI (Hangzhou Sitor Cloud Technology Co., Ltd., https://sitor.ai).
+
+Both Frametell and doc2video are licensed under the GNU Affero General Public
+License, version 3 only (see LICENSE). The changes JClawAI made are recorded in
+this repository's git history, starting after the commit "Import
+sitor-ai/frametell at 2fe598d", and summarized in CHANGELOG.md. Frametell's own
+changelog is kept in docs/frametell-CHANGELOG.md.
+
+"Frametell" and "帧言" are names of Sitor AI's product. doc2video is not
+affiliated with or endorsed by Sitor AI.
+
+Third-party software and fonts bundled with doc2video keep their own licenses;
+see THIRD_PARTY_NOTICES.md.

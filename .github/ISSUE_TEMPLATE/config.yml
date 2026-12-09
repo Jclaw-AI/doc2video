@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Ask a question or show a film
-    url: https://discord.gg/GKz3McPPXx
-    about: Chat with the community on Discord.
-  - name: Report a security problem
+  - name: 質問・相談 / Questions
+    url: https://jclawai.net
+    about: 使い方の質問は JClawAI コミュニティへ / Ask usage questions in the JClawAI community
+  - name: 脆弱性の報告 / Security report
     url: https://github.com/Jclaw-AI/doc2video/security/advisories/new
-    about: Please report vulnerabilities privately, not in an issue.
+    about: 脆弱性は公開せずにこちらから / Report vulnerabilities privately here

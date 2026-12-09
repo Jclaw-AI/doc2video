@@ -1,46 +1,47 @@
-# Contributing to doc2video
+# コントリビューションガイド / Contributing
 
-Thanks for helping. Bug reports, ideas, new styles and pull requests are all welcome.
+doc2video への貢献を歓迎します。不具合の報告、アイデア、新しいスタイル、Pull Request、どれも助かります。
 
-## Before you start
+## 進め方
 
-- **Found a bug?** Open an [issue](../../issues/new/choose) and include the steps to reproduce it. If the bug shows up in a film, include the project's log too. For security problems, see [SECURITY.md](SECURITY.md) and don't open a public issue.
-- **Planning a larger change?** Open an issue first so we can agree on the approach before you write the code.
-- **Just want to chat?** Join us on [Discord](https://discord.gg/GKz3McPPXx).
+1. 大きな変更の前に Issue で相談してください（小さな修正はそのまま PR で OK です）。脆弱性は公開の Issue に書かず、[SECURITY.md](SECURITY.md) の窓口から報告してください
+2. リポジトリを fork して、トピックブランチで作業してください
+3. Pull Request を作成し、テンプレートに沿って変更内容を書いてください
+4. CI が通ること、レビューで承認されることがマージの条件です
 
-## Development setup
+## 開発環境
 
-You need Node.js 22.19 or later, pnpm 10, and Chrome, Edge or Chromium installed. FFmpeg is bundled.
+Node.js 22.19 以上、pnpm 10、Chrome・Edge・Chromium のどれかが必要です。FFmpeg は同梱されています。
 
 ```bash
 git clone https://github.com/Jclaw-AI/doc2video.git && cd doc2video
 pnpm install
 pnpm build
 
-# start the studio in your browser
+# ブラウザでスタジオを開く
 node apps/cli/dist/cli.js serve
 ```
 
-To make a film you need a key for a model provider and, for voiceover, an ElevenLabs or Volcengine TTS key. You can add them under Settings in the studio, or set them as environment variables (see the README).
+動画を作るには、モデルの API キー（[APIRouter](https://apirouter.jp/register?utm_source=github&utm_medium=contributing&utm_campaign=doc2video) なら 1 つのキーでモデルとナレーションの両方に使えます）が必要です。スタジオの「設定」で入力するか、環境変数で渡してください（README 参照）。
 
-Your projects, settings and keys are stored in `~/.doc2video`. Nothing in that directory belongs in the repository.
+プロジェクト、設定、キーは `~/.doc2video` に保存されます。このフォルダの中身はリポジトリに入れないでください。
 
-## The codebase
+## コードの構成
 
-| Package | What it does |
+| パッケージ | 役割 |
 |---|---|
-| `apps/cli` | The `doc2video` command and the local HTTP server for the studio |
-| `apps/desktop` | The Electron desktop app |
-| `packages/ui` | The studio interface (React, Vite, Tailwind) |
-| `packages/core` | Projects, settings, runs and exports |
-| `packages/agent` | The director agent and its prompts |
-| `packages/engine` | The video engine: styles, components, checks and rendering |
-| `packages/models` | The model provider catalog |
-| `packages/voice` | Text-to-speech providers and voices |
+| `apps/cli` | `doc2video` コマンドと、スタジオ用のローカル HTTP サーバー |
+| `apps/desktop` | Electron のデスクトップアプリ |
+| `packages/ui` | スタジオの画面（React・Vite・Tailwind） |
+| `packages/core` | プロジェクト、設定、実行、書き出し |
+| `packages/agent` | ディレクターエージェントとプロンプト |
+| `packages/engine` | 動画エンジン（スタイル、部品、チェック、レンダリング） |
+| `packages/models` | モデルプロバイダーの一覧 |
+| `packages/voice` | 音声合成サービスと声 |
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the pieces fit together.
+全体の仕組みは [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（英語）にあります。
 
-## Before you open a pull request
+## PR を出す前に
 
 ```bash
 pnpm build
@@ -48,20 +49,34 @@ pnpm typecheck
 pnpm test
 ```
 
-CI runs the same three commands on every pull request.
+CI もこの 3 つを実行します。
 
-- **Keep each pull request to one change.** Small pull requests get reviewed faster.
-- **Write the code like the code around it.** Match its naming, comment density and idioms.
-- **Interface text goes in both languages.** Strings live in `packages/ui/src/i18n/<locale>/`. Chinese is the source and English is typed against it, so a string missing from either one fails the build.
-- **Add a line to [CHANGELOG.md](CHANGELOG.md)** under `[Unreleased]` for anything a user would notice. Describe what changed for them, not how you changed it.
-- **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/), with the package as the scope, for example `fix(engine): …` or `feat(ui): …`.
+- 1 つの PR には 1 つの変更だけを入れてください
+- まわりのコードに合わせて書いてください（命名、コメントの量、書き方）
+- 画面の文言は `packages/ui/src/i18n/<locale>/` にあり、`ja`・`en`・`zh` の 3 言語すべてに入れてください。どれかが欠けるとビルドが通りません
+- ユーザーに見える変更は [CHANGELOG.md](CHANGELOG.md) の `[Unreleased]` に 1 行追加してください
+- PR は squash merge します。タイトルは [Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) の形で、パッケージをスコープにしてください（例：`fix(engine): …`、`feat(ui): …`）。互換性のない変更には `!` を付け、本文に移行方法を書いてください
+- バージョンは [Semantic Versioning](https://semver.org/lang/ja/) に従い、メンテナーがリリース時に決めます
+- API キー、個人情報、社内情報をコミットしないでください。新しい依存ライブラリを追加する場合は、ライセンスを PR に書いてください
+- Issue・PR は日本語でも英語でも大丈夫です
 
-## License
+## ライセンス
 
-doc2video is licensed under the [AGPL-3.0](LICENSE).
+doc2video は [AGPL-3.0](LICENSE) で公開しています（Sitor AI の [Frametell](https://github.com/sitor-ai/frametell) を改変したものです。詳しくは [NOTICE](NOTICE)）。コントリビュートされたコードも同じ AGPL-3.0 で公開されることに同意したものとみなします。CLA への署名は不要で、著作権は各コントリビューターに残ります。
 
-Before your first pull request can be merged, you'll be asked to accept our
-[Contributor License Agreement](CLA.md): a bot comments on the pull request, and you reply with one sentence. You do
-this once, and it covers all your later contributions. You keep the copyright in your work; the agreement lets Hangzhou
-Sitor Cloud Technology Co., Ltd. include it in doc2video and offer doc2video under other licenses as well, such as a
-commercial license.
+上流の Frametell にも役立つ修正は、上流にも提案していただけるとうれしいです（上流への PR には Sitor AI の CLA が必要です）。
+
+---
+
+## How to contribute
+
+1. Open an issue before large changes (small fixes can go straight to a PR). Report security problems privately, see [SECURITY.md](SECURITY.md)
+2. Fork the repository and work on a topic branch
+3. Open a pull request and fill in the template
+4. CI must pass and a maintainer must approve before merge
+
+Development needs Node.js 22.19+, pnpm 10 and Chrome, Edge or Chromium (FFmpeg is bundled): `pnpm install && pnpm build`, then `node apps/cli/dist/cli.js serve`. Run `pnpm build`, `pnpm typecheck` and `pnpm test` before you open a pull request; CI runs the same. The package layout is in the table above and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the pieces fit together.
+
+Interface text lives in `packages/ui/src/i18n/<locale>/` and goes into all three locales (`ja`, `en`, `zh`). PRs are squash-merged, so write the PR title as a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) with the package as scope (`fix(engine): …`; add `!` for breaking changes) and add a line to `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for user-visible changes. Versions follow [Semantic Versioning](https://semver.org/) and are set by maintainers at release time. Never commit API keys, personal data, or private information. Issues and PRs are welcome in Japanese or English.
+
+doc2video is licensed under the [AGPL-3.0](LICENSE) as a modified version of Sitor AI's [Frametell](https://github.com/sitor-ai/frametell) (see [NOTICE](NOTICE)). By contributing, you agree that your contributions are licensed under the same AGPL-3.0. There is no CLA; you keep the copyright in your work. Fixes that would help upstream Frametell too are welcome there as well (upstream asks for Sitor AI's CLA).
