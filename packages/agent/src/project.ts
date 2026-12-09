@@ -40,6 +40,11 @@ export interface Storyboard { title: string; summary: string; durationSec?: numb
  *  on a network that only reaches out through it, the engine and the shell reach nothing without it. */
 const PASSES = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|LC_[A-Z]+|TZ|TMPDIR|TEMP|TMP|TERM|CHROME_PATH|FFMPEG_PATH|PLAYWRIGHT_BROWSERS_PATH|NODE_EXTRA_CA_CERTS|HTTPS_PROXY|HTTP_PROXY|ALL_PROXY|NO_PROXY|RENDER_FRAME_TIMEOUT_MS|DOC2VIDEO_[A-Z_]+|SYSTEMROOT|WINDIR|COMSPEC|PATHEXT|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES|PROGRAMFILES\(X86\))$/i;
 const SECRET = /KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|AUTH|URL/i;   // never, even under a name that passes (DOC2VIDEO_*)
+/** The studio's commits carry its own author. A repository an older studio made may have no user.name / user.email of
+ *  its own, and a machine with no global git identity (a CI runner, a fresh account) then refuses every commit. */
+const STUDIO_AUTHOR = { name: 'doc2video', email: 'studio@doc2video.local' };
+const AUTHOR_ARGS = ['-c', `user.name=${STUDIO_AUTHOR.name}`, '-c', `user.email=${STUDIO_AUTHOR.email}`];
+
 export const childEnv = (): Record<string, string> =>
   Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined && PASSES.test(e[0]) && !SECRET.test(e[0])));
 
@@ -328,8 +333,8 @@ export class Project {
   initRepo() {
     if (noHistory() || fs.existsSync(this.file('.git'))) return;
     this.git(['init', '-q', '-b', 'main']);
-    this.git(['config', 'user.name', 'doc2video']);
-    this.git(['config', 'user.email', 'studio@doc2video.local']);
+    this.git(['config', 'user.name', STUDIO_AUTHOR.name]);
+    this.git(['config', 'user.email', STUDIO_AUTHOR.email]);
   }
   initHistory() {
     if (noHistory()) return;
@@ -342,12 +347,12 @@ export class Project {
     if (noHistory()) return `step-${Date.now().toString(36)}`;
     this.initRepo();
     await stageAll(this.dir, childEnv());
-    const r = await this.gitAsync(['commit', '-q', '-m', message]);
+    const r = await this.gitAsync([...AUTHOR_ARGS, 'commit', '-q', '-m', message]);
     if (r.status !== 0) return null;
     return (await this.gitAsync(['rev-parse', '--short', 'HEAD'])).stdout.trim();
   }
   private commitSync(message: string) {
     stageAllSync(this.dir, childEnv());
-    this.git(['commit', '-q', '-m', message]);
+    this.git([...AUTHOR_ARGS, 'commit', '-q', '-m', message]);
   }
 }
