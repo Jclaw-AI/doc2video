@@ -25,7 +25,7 @@ export interface ResearchResult extends Handed {
   read: { searches: number; pages: number; folders: number };
 }
 
-const DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('@frametell/agent/package.json')), 'prompts');
+const DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('@doc2video/agent/package.json')), 'prompts');
 export const researchSystem = () => fs.readFileSync(path.join(DIR, 'RESEARCH.md'), 'utf8');
 
 

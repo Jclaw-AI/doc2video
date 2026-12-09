@@ -4,7 +4,7 @@
 // architecture than the filter's is killed (x32 calls on x86_64 included: their numbers would dodge the list).
 // It is a classic BPF program, the bytes bwrap reads from the descriptor: struct sock_filter { u16 code; u8 jt, jf; u32 k },
 // little endian (x86_64 and aarch64 both are). The hosted image writes it at build (writeSeccompFilter) and names it in
-// FRAMETELL_SANDBOX_SECCOMP; sandbox.ts passes it to bwrap.
+// DOC2VIDEO_SANDBOX_SECCOMP; sandbox.ts passes it to bwrap.
 import fs from 'node:fs';
 
 export type SeccompArch = 'x64' | 'arm64';

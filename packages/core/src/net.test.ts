@@ -32,7 +32,7 @@ test('the export folder is kept as a full path; ~ is the home folder, a relative
   const { patchConfig, loadConfig, publicConfig } = await import('./config.js');
   const os = await import('node:os'), path = await import('node:path');
   const c = loadConfig();
-  assert.equal(patchConfig(c, { exportDir: '~/Movies/帧言' }).exportDir, path.join(os.homedir(), 'Movies/帧言'));
+  assert.equal(patchConfig(c, { exportDir: '~/Movies/doc2video' }).exportDir, path.join(os.homedir(), 'Movies/doc2video'));
   assert.equal(patchConfig(c, { exportDir: '/tmp/films/' }).exportDir, path.resolve('/tmp/films'));   // D:\tmp\films on Windows
   assert.equal(patchConfig({ ...c, exportDir: '/tmp/films' }, { exportDir: '' }).exportDir, undefined);
   assert.throws(() => patchConfig(c, { exportDir: 'films' }), /完整路径|full path/);

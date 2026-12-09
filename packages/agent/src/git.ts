@@ -57,7 +57,7 @@ export function removeNestedRepos(root: string, warn: (msg: string) => void = (m
         if (top) continue;   // the project's own history (read-only to the agent)
         fs.rmSync(p, { recursive: true, force: true });
         removed.push(path.relative(root, p));
-        warn(`frametell: removed a git repository planted in the project: ${path.relative(root, p)}`);
+        warn(`doc2video: removed a git repository planted in the project: ${path.relative(root, p)}`);
       } else if (e.isDirectory()) walk(p, false);
     }
   };

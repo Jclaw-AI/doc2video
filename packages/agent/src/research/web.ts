@@ -119,7 +119,7 @@ export function createWeb(s: SearchSettings = {}): Web {
   });
   /** the page itself: plain text as it is, HTML reduced to its text */
   const direct = async (url: string, signal?: AbortSignal): Promise<Page> => {
-    const res = await call(url, { timeout: TIMEOUT.read, signal, headers: { 'user-agent': 'Mozilla/5.0 (Frametell research)', accept: 'text/html,text/plain,text/markdown,application/json;q=0.9,*/*;q=0.5' } });
+    const res = await call(url, { timeout: TIMEOUT.read, signal, headers: { 'user-agent': 'Mozilla/5.0 (doc2video research)', accept: 'text/html,text/plain,text/markdown,application/json;q=0.9,*/*;q=0.5' } });
     const type = res.headers.get('content-type') ?? '';
     if (!/text|json|xml|markdown/.test(type)) throw new Error(`not a text page (${type || 'unknown type'})`);
     const body = await res.text();

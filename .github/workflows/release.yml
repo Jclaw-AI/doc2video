@@ -73,17 +73,17 @@ jobs:
 
       - name: Check the download opens
         run: |
-          dmg=$(ls apps/desktop/release/Frametell-*-arm64.dmg)
+          dmg=$(ls apps/desktop/release/doc2video-*-arm64.dmg)
           spctl -a -vv -t open --context context:primary-signature "$dmg"
-          spctl -a -vv apps/desktop/release/mac-arm64/Frametell.app
+          spctl -a -vv apps/desktop/release/mac-arm64/doc2video.app
           xcrun stapler validate "$dmg"
 
       - name: Keep the dmg
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
         with:
-          name: frametell-dmg
-          path: apps/desktop/release/Frametell-*-arm64.dmg*
+          name: doc2video-dmg
+          path: apps/desktop/release/doc2video-*-arm64.dmg*
           retention-days: 7
 
       - name: Draft the release
@@ -93,9 +93,9 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#v}
           awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
-          printf '\n## Checksum\n\n```\n%s\n```\n' "$(cat apps/desktop/release/Frametell-$v-arm64.dmg.sha256)" >> notes.md
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Frametell $v" --notes-file notes.md \
-            "apps/desktop/release/Frametell-$v-arm64.dmg" "apps/desktop/release/Frametell-$v-arm64.dmg.sha256"
+          printf '\n## Checksum\n\n```\n%s\n```\n' "$(cat apps/desktop/release/doc2video-$v-arm64.dmg.sha256)" >> notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "doc2video $v" --notes-file notes.md \
+            "apps/desktop/release/doc2video-$v-arm64.dmg" "apps/desktop/release/doc2video-$v-arm64.dmg.sha256"
 
       - name: Remove the signing keychain
         if: always()

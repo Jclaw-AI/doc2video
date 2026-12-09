@@ -1,11 +1,11 @@
 // Types shared by the core and every client (the panel in a browser, the Electron renderer). Type-only: importing it
 // never pulls Node code into a client bundle.
-import type { SearchProviderId, StudioEvent, Storyboard } from '@frametell/agent';
-import type { CustomProviderConfig, ModelInfo, ProviderSpec } from '@frametell/models';
+import type { SearchProviderId, StudioEvent, Storyboard } from '@doc2video/agent';
+import type { CustomProviderConfig, ModelInfo, ProviderSpec } from '@doc2video/models';
 
 export type { StudioEvent, Storyboard, ModelInfo, ProviderSpec, CustomProviderConfig, SearchProviderId };
-export type { Timeline, PageTiming, UserRef, Look, PageIssue, BrandBrief, BrandAsset, BrandAssetKind } from '@frametell/agent';
-import type { BrandBrief, Look } from '@frametell/agent';
+export type { Timeline, PageTiming, UserRef, Look, PageIssue, BrandBrief, BrandAsset, BrandAssetKind } from '@doc2video/agent';
+import type { BrandBrief, Look } from '@doc2video/agent';
 export type RuntimeId = 'pi' | 'claude-agent-sdk' | 'codex';
 /** interface language; 'auto' follows the system */
 export type Locale = 'zh' | 'en';

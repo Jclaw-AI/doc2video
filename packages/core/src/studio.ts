@@ -2,17 +2,17 @@
 // IPC in the desktop app) only translate calls and stream events, so behaviour is identical everywhere.
 import fs from 'node:fs';
 import path from 'node:path';
-import { createCatalog, PROVIDERS, type ProviderSpec } from '@frametell/models';
-import { bundledSample, ELEVENLABS_DEFAULT_VOICES, ElevenLabsError, elevenLabsTts, listElevenLabsVoices, volcengineTts, VoiceNotFound, VOLCENGINE_VOICES } from '@frametell/voice';
-import { BRAND_DIR, Project, STYLES, cleanBrand, cleanCredits, cleanLook, openProjectFile, writeIn, type OpenFile, type Renderer, type Timeline } from '@frametell/agent';
-import { linkProject } from '@frametell/engine/tools/project.mjs';
+import { createCatalog, PROVIDERS, type ProviderSpec } from '@doc2video/models';
+import { bundledSample, ELEVENLABS_DEFAULT_VOICES, ElevenLabsError, elevenLabsTts, listElevenLabsVoices, volcengineTts, VoiceNotFound, VOLCENGINE_VOICES } from '@doc2video/voice';
+import { BRAND_DIR, Project, STYLES, cleanBrand, cleanCredits, cleanLook, openProjectFile, writeIn, type OpenFile, type Renderer, type Timeline } from '@doc2video/agent';
+import { linkProject } from '@doc2video/engine/tools/project.mjs';
 import { DATA_DIR, configFile, patchConfig, publicConfig, type ConfigStore } from './config.js';
 import { FIRST_PAGE_WAIT_MS, Projects } from './runner.js';
 import { checkEnv } from './env.js';
 import { applyProxy } from './net.js';
 import { attach, cleanRefs } from './refs.js';
 import { addAsset, listAssets, prepareAsset, removeAsset, updateAsset, type NewUserAsset } from './assets.js';
-import { USER_ASSETS_MAX, type UserAsset } from '@frametell/agent';
+import { USER_ASSETS_MAX, type UserAsset } from '@doc2video/agent';
 import type { UserRef, EnvCheck, LoggedEvent, ModelInfo, NewProjectInput, ProjectMeta, ProjectSummary, PublicSettings, SettingsPatch, StyleInfo, Voice, VoicesView } from './types.js';
 import { resolveLocale, tr } from './i18n.js';
 import { EditRefused, commitVersion, draftPages, dropDraft, editFile, editMessage, filmPages, listVersions, pageView, putPage, restoreVersion, saveDraft, type FilmVersion, type PageSource } from './edit.js';
@@ -36,7 +36,7 @@ function elevenLabsVoices(key: string): Promise<Voice[]> {
 }
 
 export interface StudioOptions {
-  /** where projects (<dataDir>/projects) and voice samples live; by default ~/.frametell, or FRAMETELL_HOME */
+  /** where projects (<dataDir>/projects) and voice samples live; by default ~/.doc2video, or DOC2VIDEO_HOME */
   dataDir?: string;
   /**
    * where settings come from; by default <dataDir>/config.json. A host serving several people from one process gives

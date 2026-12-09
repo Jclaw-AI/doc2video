@@ -3,7 +3,7 @@
 // remembering to look. Every change is committed; state is persisted so an interrupted run resumes where it stopped.
 import fs from 'node:fs';
 import path from 'node:path';
-import { narrate, type TtsProvider } from '@frametell/voice';
+import { narrate, type TtsProvider } from '@doc2video/voice';
 import { Project, childCmd, projectFiles, type LintIssue, type LintKind, type PageTiming, type Storyboard, type Renderer } from './project.js';
 import { FLAG, canvasSection, KIT_CHANGE, langTag, ROUTE, VERDICT, fixPrompt, laneNote, kitChangeAsk, kitChangePrompt, kitChangeSystem, kitFixPrompt, kitPrompt, kitReviewNote, kitReviewerPrompt, kitSystem, langNote, voiceNote, pagePrompt, pageSystem, plannerSystem, replyNote, reviewPrompt, reviewerPrompt, reviewerSystem, routeAsk, routeSystem, scriptPrompt, storyboardFixPrompt, storyboardPrompt, verdictAgain, type Brief, type CreditFacts, type FilmFacts, type Problem } from './prompts.js';
 import { KIT_CHECK_FILE, KIT_FILE, KIT_KEPT, kitCell, kitCheckPage, kitIssues, kitLocate, kitPart, kitPartCheck, kitPlan, kitStage, kitTimes, kitWanted, type KitItem, type KitPart } from './kit.js';
@@ -16,7 +16,7 @@ import { assetPath, assetsOn, userAssets } from './assets.js';
 import { inkScript } from './ink.js';
 import { choose, type Decider } from './decide.js';
 import { CAST, PICTURES_DIR, PICTURES_MANIFEST, cutOut, inkPath, cutOutTrouble, lookPrefix, pictureFile, pictureIssues, pictureKey, ledPage, picturePageNote, picturePath, picturePlan, picturePlanNote, picturePrompt, pictureReviewNote, pictureSize, pictureStyle, picturesOn, readPictures, sniffPicture, type ImageProvider, type Picture, type PicturePlan, type Pictures, type RefMode } from './pictures.js';
-import { ENGINE_DIR } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR } from '@doc2video/engine/tools/project.mjs';
 import { freeze, openIn, readIn, writeIn } from './projectfs.js';
 import { briefFile, runResearch, type ResearchLimits } from './research/research.js';
 import type { Sources } from './research/sources.js';

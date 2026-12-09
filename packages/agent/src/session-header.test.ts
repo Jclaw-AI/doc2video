@@ -5,12 +5,12 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
-import { createCatalog } from '@frametell/models';
+import { createCatalog } from '@doc2video/models';
 import { piRuntime } from './runtime/pi.js';
 
 test('every model request names the session that sent it', async () => {
   const seen: string[] = [];
-  const server = http.createServer((req, res) => { seen.push(String(req.headers['x-frametell-session'])); res.writeHead(500).end('{"error":"test"}'); });
+  const server = http.createServer((req, res) => { seen.push(String(req.headers['x-doc2video-session'])); res.writeHead(500).end('{"error":"test"}'); });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-session-'));
   try {

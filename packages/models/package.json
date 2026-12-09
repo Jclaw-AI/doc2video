@@ -1,18 +1,21 @@
 {
-  "name": "@frametell/models",
-  "version": "0.8.0",
+  "name": "@doc2video/models",
+  "version": "0.2.0",
   "private": true,
-  "description": "Model catalog for Frametell: every Pi provider, plus Volcengine Ark and custom endpoints.",
+  "description": "Model catalog for doc2video: every Pi provider, plus Volcengine Ark and custom endpoints.",
   "license": "AGPL-3.0-only",
-  "author": "Sitor Team (https://sitor.ai)",
-  "homepage": "https://github.com/sitor-ai/frametell#readme",
+  "author": "JClawAI (https://jclawai.net)",
+  "contributors": [
+    "Sitor Team (https://sitor.ai), original Frametell authors"
+  ],
+  "homepage": "https://github.com/Jclaw-AI/doc2video#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sitor-ai/frametell.git",
+    "url": "git+https://github.com/Jclaw-AI/doc2video.git",
     "directory": "packages/models"
   },
   "bugs": {
-    "url": "https://github.com/sitor-ai/frametell/issues"
+    "url": "https://github.com/Jclaw-AI/doc2video/issues"
   },
   "type": "module",
   "main": "./dist/index.js",

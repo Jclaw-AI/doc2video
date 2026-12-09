@@ -1,18 +1,21 @@
 {
-  "name": "@frametell/agent",
-  "version": "0.8.0",
+  "name": "@doc2video/agent",
+  "version": "0.2.0",
   "private": true,
-  "description": "The Frametell director: staged agent runs (storyboard, narration script, pages, review) on Pi, the Claude Agent SDK or the Codex SDK, with lint and frame checks enforced by the orchestrator.",
+  "description": "The doc2video director: staged agent runs (storyboard, narration script, pages, review) on Pi, the Claude Agent SDK or the Codex SDK, with lint and frame checks enforced by the orchestrator.",
   "license": "AGPL-3.0-only",
-  "author": "Sitor Team (https://sitor.ai)",
-  "homepage": "https://github.com/sitor-ai/frametell#readme",
+  "author": "JClawAI (https://jclawai.net)",
+  "contributors": [
+    "Sitor Team (https://sitor.ai), original Frametell authors"
+  ],
+  "homepage": "https://github.com/Jclaw-AI/doc2video#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sitor-ai/frametell.git",
+    "url": "git+https://github.com/Jclaw-AI/doc2video.git",
     "directory": "packages/agent"
   },
   "bugs": {
-    "url": "https://github.com/sitor-ai/frametell/issues"
+    "url": "https://github.com/Jclaw-AI/doc2video/issues"
   },
   "type": "module",
   "main": "./dist/index.js",
@@ -48,9 +51,9 @@
   "dependencies": {
     "@earendil-works/pi-agent-core": "1.1.0",
     "@earendil-works/pi-ai": "1.1.0",
-    "@frametell/engine": "workspace:*",
-    "@frametell/models": "workspace:*",
-    "@frametell/voice": "workspace:*",
+    "@doc2video/engine": "workspace:*",
+    "@doc2video/models": "workspace:*",
+    "@doc2video/voice": "workspace:*",
     "typebox": "^1.3.36"
   },
   "peerDependencies": {

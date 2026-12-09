@@ -3,9 +3,9 @@
 //   2. assembles release/app: the main process as one esbuild bundle (with the core, the agent, models, voices and the
 //      SDKs they use), the engine and the panel as they publish themselves, and, installed by npm into a flat
 //      node_modules, only what the engine needs on disk (browser libraries, fonts, Playwright), trimmed to the files used;
-//   3. renders the app icon from docs/brand/frametell-app-icon.svg;
+//   3. renders the app icon from docs/brand/doc2video-app-icon.svg;
 //   4. puts a redistributable ffmpeg in Resources/bin (pinned, checksummed, and refused if it has nonfree parts);
-//   5. runs electron-builder on it → release/Frametell-<version>-<arch>.dmg (or, with --dir, just the .app).
+//   5. runs electron-builder on it → release/doc2video-<version>-<arch>.dmg (or, with --dir, just the .app).
 // Signed with a Developer ID and notarized when the certificate and Apple credentials are there (see below), else ad hoc.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,7 @@ const read = (dir) => JSON.parse(fs.readFileSync(path.join(ROOT, dir, 'package.j
 const engine = read('packages/engine');
 const deps = Object.fromEntries(Object.entries(engine.dependencies).filter(([k]) => !SKIP.has(k)));
 fs.mkdirSync(APP, { recursive: true });
-fs.writeFileSync(path.join(APP, 'package.json'), JSON.stringify({ name: 'frametell', productName: 'Frametell', version: pkg.version, description: pkg.description, license: pkg.license, author: 'Sitor Team', type: 'module', main: pkg.main, dependencies: deps }, null, 2));
+fs.writeFileSync(path.join(APP, 'package.json'), JSON.stringify({ name: 'doc2video', productName: 'doc2video', version: pkg.version, description: pkg.description, license: pkg.license, author: 'Sitor Team', type: 'module', main: pkg.main, dependencies: deps }, null, 2));
 run('npm', ['install', '--omit=dev', '--no-audit', '--no-fund', '--no-package-lock'], APP);
 
 // fonts: keep the stylesheets boot.js loads and the font files they point at, drop every other weight and subset
@@ -52,7 +52,7 @@ for (const dir of new Set(usedCss.map((c) => c.split('/').slice(0, c.startsWith(
 // our packages: the engine and the panel as they publish themselves (links, e.g. a style example's engine/, are left
 // out); of the agent and the voices only what their bundled code reads from disk — prompts, voice samples
 const copy = (dir, files, name) => {
-  const src = path.join(ROOT, dir), p = read(dir), out = path.join(NM, '@frametell', name);
+  const src = path.join(ROOT, dir), p = read(dir), out = path.join(NM, '@doc2video', name);
   for (const f of files ?? p.files ?? []) fs.cpSync(path.join(src, f), path.join(out, f), { recursive: true, filter: (f) => !fs.lstatSync(f).isSymbolicLink() && !/[\\/]out$/.test(f) });
   delete p.devDependencies; delete p.scripts;
   fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({ ...p, dependencies: {} }, null, 2));
@@ -69,9 +69,9 @@ fs.mkdirSync(path.join(APP, 'dist'), { recursive: true });
 await esbuild.build({
   entryPoints: [path.join(DESKTOP, 'dist/main.js')], outfile: path.join(APP, 'dist/main.js'),
   bundle: true, platform: 'node', format: 'esm', target: 'node22', minify: true, legalComments: 'linked', logLevel: 'warning',
-  external: ['electron', '@frametell/engine', '@frametell/engine/*', '@frametell/ui', '@frametell/ui/*', 'playwright-core', 'ffmpeg-static', './bins.js'],
+  external: ['electron', '@doc2video/engine', '@doc2video/engine/*', '@doc2video/ui', '@doc2video/ui/*', 'playwright-core', 'ffmpeg-static', './bins.js'],
   // CommonJS dependencies inside the bundle call require
-  banner: { js: "import { createRequire as __frametellRequire } from 'node:module'; const require = __frametellRequire(import.meta.url);" },
+  banner: { js: "import { createRequire as __doc2videoRequire } from 'node:module'; const require = __doc2videoRequire(import.meta.url);" },
 });
 fs.copyFileSync(path.join(DESKTOP, 'dist/bins.js'), path.join(APP, 'dist/bins.js'));
 // our licence and the third-party notices, at the top of the app
@@ -87,7 +87,7 @@ const build = path.join(RELEASE, 'build');
 fs.mkdirSync(build, { recursive: true });
 const browser = await chromium.launch({ executablePath: findChrome() });
 const page = await browser.newPage({ viewport: { width: 1024, height: 1024 } });
-await page.setContent(`<style>html,body{margin:0;background:transparent}</style>${fs.readFileSync(path.join(ROOT, 'docs/brand/frametell-app-icon.svg'), 'utf8').replace('<svg ', '<svg width="1024" height="1024" ')}`);
+await page.setContent(`<style>html,body{margin:0;background:transparent}</style>${fs.readFileSync(path.join(ROOT, 'docs/brand/doc2video-app-icon.svg'), 'utf8').replace('<svg ', '<svg width="1024" height="1024" ')}`);
 await page.screenshot({ path: path.join(build, 'icon.png'), omitBackground: true });
 await browser.close();
 if (process.platform === 'darwin') {
@@ -101,18 +101,18 @@ if (process.platform === 'darwin') {
 }
 
 // ffmpeg: a static GPLv3 build (no nonfree parts), shipped as a separate program beside the app with its licence and
-// where its source is. FRAMETELL_FFMPEG=/path/to/ffmpeg uses a binary of your own instead (Windows has no pinned build yet).
+// where its source is. DOC2VIDEO_FFMPEG=/path/to/ffmpeg uses a binary of your own instead (Windows has no pinned build yet).
 const FFMPEG_BUILDS = {
   'darwin-arm64': { url: 'https://ffmpeg.martin-riedl.de/download/macos/arm64/1789931890_9.0.2/ffmpeg.zip', sha256: 'c8ed4c4e6978a03c485edbfe4e0a5dc2380f8a30bba5150531b31b094492d924' },
   'darwin-x64': { url: 'https://ffmpeg.martin-riedl.de/download/macos/amd64/1789931006_9.0.2/ffmpeg.zip', sha256: '7c6b4125b191cbf773832dc51f424cf2b6bb7da43007d1e066f95909e47cacd4' },
 };
 const bin = path.join(build, 'bin'), exe = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
 fs.mkdirSync(bin, { recursive: true });
-if (process.env.FRAMETELL_FFMPEG) fs.copyFileSync(process.env.FRAMETELL_FFMPEG, path.join(bin, exe));
+if (process.env.DOC2VIDEO_FFMPEG) fs.copyFileSync(process.env.DOC2VIDEO_FFMPEG, path.join(bin, exe));
 else {
   const key = `${process.platform}-${process.arch}`, b = FFMPEG_BUILDS[key];
-  if (!b) throw new Error(`no pinned ffmpeg for ${key}: set FRAMETELL_FFMPEG to a redistributable (LGPL or GPL, not nonfree) build`);
-  const cache = path.join(DESKTOP, 'node_modules/.cache/frametell-ffmpeg', path.basename(path.dirname(b.url)) + '-' + key + '.zip');
+  if (!b) throw new Error(`no pinned ffmpeg for ${key}: set DOC2VIDEO_FFMPEG to a redistributable (LGPL or GPL, not nonfree) build`);
+  const cache = path.join(DESKTOP, 'node_modules/.cache/doc2video-ffmpeg', path.basename(path.dirname(b.url)) + '-' + key + '.zip');
   if (!fs.existsSync(cache)) {
     console.log(`downloading ffmpeg for ${key}…`);
     const res = await fetch(b.url);
@@ -131,7 +131,7 @@ if (!licence) throw new Error('the bundled ffmpeg does not run');
 if (/nonfree|not legally redistributable/i.test(licence)) throw new Error('the bundled ffmpeg has nonfree parts and may not be redistributed');
 const gpl = /GNU General Public License/.test(licence);
 fs.writeFileSync(path.join(bin, 'FFMPEG-NOTICE.txt'), [
-  'Frametell runs this ffmpeg as a separate program; it is not part of Frametell and keeps its own licence.',
+  'doc2video runs this ffmpeg as a separate program; it is not part of doc2video and keeps its own licence.',
   '', ff(['-version']).stdout.split('\n')[0], '', licence.trim(), '',
   `Built with: ${(ff(['-buildconf']).stdout || '').replace(/\s+/g, ' ').trim()}`, '',
   'Source: https://ffmpeg.org/releases/ (FFmpeg) and https://git.martin-riedl.de/ffmpeg/build-script (the build and its libraries).',
@@ -151,9 +151,9 @@ const notarize = !!(process.env.APPLE_KEYCHAIN_PROFILE || process.env.APPLE_ID |
 console.log(devId ? `signing with Developer ID Application: ${devId}${notarize ? ', notarizing' : ' (not notarized: no Apple credentials given)'}` : 'no Developer ID certificate: signing ad hoc');
 
 const config = {
-  appId: 'ai.sitor.frametell',
-  productName: 'Frametell',
-  copyright: 'Copyright © Sitor Team',
+  appId: 'net.jclawai.doc2video',
+  productName: 'doc2video',
+  copyright: 'Copyright © Sitor Team (Frametell), JClawAI (doc2video)',
   electronVersion: pkg.devDependencies.electron,
   directories: { app: APP, output: RELEASE, buildResources: build },
   // no asar: the engine's runtime, fonts and ffmpeg are used straight from disk
@@ -172,16 +172,16 @@ const config = {
   },
   // without a Developer ID: signed ad hoc after packing (see adhoc-sign.cjs), or a downloaded copy reports itself damaged
   ...(devId || process.platform !== 'darwin' ? {} : { afterPack: path.join(DESKTOP, 'scripts', 'adhoc-sign.cjs') }),
-  dmg: { title: 'Frametell ${version}' },
+  dmg: { title: 'doc2video ${version}' },
   win: { target: ['nsis'], icon: path.join(build, 'icon.png') },
-  artifactName: 'Frametell-${version}-${arch}.${ext}',
+  artifactName: 'doc2video-${version}-${arch}.${ext}',
 };
 fs.writeFileSync(path.join(build, 'electron-builder.json'), JSON.stringify(config, null, 2));
 run(path.join(DESKTOP, 'node_modules/.bin/electron-builder'), ['--config', path.join(build, 'electron-builder.json'), '--publish', 'never'], DESKTOP);
 
 // electron-builder signs and notarizes the app inside the dmg, not the dmg itself: do the dmg too, so the download is
 // accepted as it is opened, then write its checksum next to it
-const dmg = path.join(RELEASE, `Frametell-${pkg.version}-${process.arch}.dmg`);
+const dmg = path.join(RELEASE, `doc2video-${pkg.version}-${process.arch}.dmg`);
 if (devId && fs.existsSync(dmg)) {
   run('codesign', ['--force', '--sign', `Developer ID Application: ${devId}`, '--timestamp', dmg]);
   const e = process.env;

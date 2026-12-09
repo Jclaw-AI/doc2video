@@ -5,7 +5,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Project, childEnv, gitAsync, readIn, writeIn } from '@frametell/agent';
+import { Project, childEnv, gitAsync, readIn, writeIn } from '@doc2video/agent';
 import { editRuntime } from './editRuntime.js';
 
 export const DRAFT = '.studio/draft';

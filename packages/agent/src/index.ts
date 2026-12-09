@@ -11,7 +11,7 @@ export { cleanBrand, brandSection, cornerMark, BRAND_DIR, BRAND_MOMENT_RULES, ty
 export type { StudioEvent, Stage, PageStatus, PageIssue, UserRef, PauseCode } from './events.js';
 export type { AgentRuntime, AgentSession, RuntimeEvent, TokenUsage, TurnResult } from './runtime/types.js';
 export { piRuntime } from './runtime/pi.js';
-// parked runtimes (Claude Agent SDK, Codex): not loaded with the package; import '@frametell/agent/runtime/claude' or '/codex'
+// parked runtimes (Claude Agent SDK, Codex): not loaded with the package; import '@doc2video/agent/runtime/claude' or '/codex'
 export { openIn, openProjectFile, readIn, writeIn, listIn, editIn, readFd, Refused, type OpenFile, type Reach } from './projectfs.js';
 export { findSources, hasSources, type Sources } from './research/sources.js';
 export { createWeb, offlineWeb, searchProvider, SEARCH_PROVIDERS, type SearchProviderId, type SearchSettings, type Web } from './research/web.js';

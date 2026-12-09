@@ -8,7 +8,7 @@ dist/
 !.env.example
 coverage/
 # local Studio data never belongs in the repo
-.frametell/
+.doc2video/
 out/
 packages/ui/dist/
 apps/desktop/release/
@@ -16,7 +16,7 @@ apps/desktop/release/
 # design-review scratch files carry local paths
 .impeccable/critique/
 
-# Cloud-only style packs (frametell-cloud packages/styles/install.mjs puts them here). Never commit them.
+# Cloud-only style packs (doc2video-cloud packages/styles/install.mjs puts them here). Never commit them.
 /packages/engine/styles/blueprint
 /packages/engine/styles/broadsheet
 /packages/engine/styles/chat

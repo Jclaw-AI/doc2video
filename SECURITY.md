@@ -14,12 +14,12 @@ We'll confirm we've received your report within 3 working days. We'll keep you u
 
 ## Scope
 
-Frametell runs on your own computer. These issues matter most to us:
+doc2video runs on your own computer. These issues matter most to us:
 
-- API keys or proxy passwords leaking out of `~/.frametell`, the settings panel or the logs
+- API keys or proxy passwords leaking out of `~/.doc2video`, the settings panel or the logs
 - another website or another user on the same machine reaching the local studio server, which is protected by a token
-- material or a model's output making Frametell run commands or read files outside the project
+- material or a model's output making doc2video run commands or read files outside the project
 
 ## Supported versions
 
-Frametell is in active development. Security fixes go into the latest release and `main` only.
+doc2video is in active development. Security fixes go into the latest release and `main` only.

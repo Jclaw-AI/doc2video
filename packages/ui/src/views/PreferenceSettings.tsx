@@ -7,7 +7,7 @@ import { intlTag, t, type MessageKey } from '../i18n';
 // system prompt (packages/agent: preferencesSection). It saves itself a moment after typing stops, and on leaving the
 // field or the dialog.
 
-/** MAX_PREFERENCES in @frametell/core's config: the server refuses anything longer */
+/** MAX_PREFERENCES in @doc2video/core's config: the server refuses anything longer */
 const MAX = 2000;
 const GROUPS = ['voice', 'look', 'shape', 'audience'] as const;
 

@@ -2,7 +2,7 @@
 // film, an attached file); the director gets them as a block ahead of the message, with paths it can open itself.
 import fs from 'node:fs';
 import path from 'node:path';
-import { USER_ASSETS_DIR, type UserAsset, type UserRef } from '@frametell/agent';
+import { USER_ASSETS_DIR, type UserAsset, type UserRef } from '@doc2video/agent';
 import { kindOf, prepareMaterials } from './materials.js';
 import { tr } from './i18n.js';
 

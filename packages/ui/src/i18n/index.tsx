@@ -2,7 +2,7 @@
 // is typed against it. Components call useT(); plain helpers (run.ts, describe.ts) call t() directly, which reads the
 // same current locale, so they follow along when a component re-renders.
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { Locale, LocalePref } from '@frametell/core/types';
+import type { Locale, LocalePref } from '@doc2video/core/types';
 import zh from './zh';
 import en from './en';
 

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
-import { ENGINE_DIR } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR } from '@doc2video/engine/tools/project.mjs';
 import { readIn } from './projectfs.js';
 
 /** where a film keeps its generated pictures, with their list */

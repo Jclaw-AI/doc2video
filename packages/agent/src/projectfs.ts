@@ -6,7 +6,7 @@
 // project, never through a link. One place for the rule, so no caller gets it half right.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR, engineModulesDir } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR, engineModulesDir } from '@doc2video/engine/tools/project.mjs';
 
 /** an opened file: `fd` (the caller closes it), the name it was asked for, its real path, and its size and time as opened */
 export interface OpenFile { fd: number; name: string; path: string; size: number; mtimeMs: number; mtime: Date }

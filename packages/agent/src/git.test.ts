@@ -108,7 +108,7 @@ test('removeNestedRepos keeps the project\'s own history and does not follow lin
 });
 
 test('a commit in a project with no history makes the repository first, so a shell cannot plant one, and commits what is there', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-commitinit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-commitinit-'));
   try {
     fs.writeFileSync(path.join(dir, 'script.js'), 'const SCRIPT = {};');
     const id = await new Project(dir).commit('first');
@@ -173,10 +173,10 @@ test('media committed before they were kept out leave the index at the next comm
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a host that keeps versions itself (FRAMETELL_HISTORY=off): no git in the project, and a step is still a commit to the director', async () => {
+test('a host that keeps versions itself (DOC2VIDEO_HISTORY=off): no git in the project, and a step is still a commit to the director', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ft-nohistory-'));
-  const was = process.env.FRAMETELL_HISTORY;
-  process.env.FRAMETELL_HISTORY = 'off';
+  const was = process.env.DOC2VIDEO_HISTORY;
+  process.env.DOC2VIDEO_HISTORY = 'off';
   try {
     fs.writeFileSync(path.join(dir, 'script.js'), 'const SCRIPT = {};');
     const p = new Project(dir);
@@ -185,7 +185,7 @@ test('a host that keeps versions itself (FRAMETELL_HISTORY=off): no git in the p
     assert.match(id ?? '', /^step-/);
     assert.ok(!fs.existsSync(path.join(dir, '.git')));
   } finally {
-    if (was === undefined) delete process.env.FRAMETELL_HISTORY; else process.env.FRAMETELL_HISTORY = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_HISTORY; else process.env.DOC2VIDEO_HISTORY = was;
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

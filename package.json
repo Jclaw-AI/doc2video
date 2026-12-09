@@ -1,7 +1,8 @@
 {
-  "name": "frametell-monorepo",
+  "name": "doc2video-monorepo",
+  "version": "0.2.0",
   "private": true,
-  "description": "Frametell: tell stories, frame by frame. Turn your ideas and material into vivid explainer videos with an AI director agent.",
+  "description": "doc2video: 資料やアイデアから、AI ディレクターが日本語の解説動画を作る。Turn your material and ideas into explainer videos with an AI director. Based on Frametell by Sitor AI.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
@@ -9,7 +10,7 @@
   },
   "packageManager": "pnpm@10.5.2",
   "scripts": {
-    "dev": "pnpm --filter frametell dev",
+    "dev": "pnpm --filter doc2video dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

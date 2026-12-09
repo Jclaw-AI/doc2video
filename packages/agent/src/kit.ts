@@ -6,8 +6,8 @@
 // of their own, and every page calls them. Any style, any length: the same thing on two pages must look the same.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR } from '@frametell/engine/tools/project.mjs';
-import { canvas } from '@frametell/engine/tools/canvas.mjs';
+import { ENGINE_DIR } from '@doc2video/engine/tools/project.mjs';
+import { canvas } from '@doc2video/engine/tools/canvas.mjs';
 
 /** one thing the film draws on several pages, as the storyboard lists it */
 export interface KitItem { name: string; what: string; pages: string[] }

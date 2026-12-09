@@ -4,5 +4,5 @@ contact_links:
     url: https://discord.gg/GKz3McPPXx
     about: Chat with the community on Discord.
   - name: Report a security problem
-    url: https://github.com/sitor-ai/frametell/security/advisories/new
+    url: https://github.com/Jclaw-AI/doc2video/security/advisories/new
     about: Please report vulnerabilities privately, not in an issue.

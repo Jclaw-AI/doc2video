@@ -3,7 +3,7 @@
 // which is shown as itself), so a grid never decodes the full files.
 import type { UserAsset } from './client';
 
-/** @frametell/core's USER_ASSETS_DIR; a value, so not imported from the core's (Node) entry into the browser bundle */
+/** @doc2video/core's USER_ASSETS_DIR; a value, so not imported from the core's (Node) entry into the browser bundle */
 export const USER_ASSETS_DIR = 'assets/user';
 export const ASSET_ACCEPT = '.png,.jpg,.jpeg,.webp,.gif,.svg';
 export const ASSET_MAX_BYTES = 10 << 20;

@@ -3,24 +3,24 @@
 // and the whole home folder. Inside the sandbox the shell reads the project, the engine, Node and the system, and
 // writes only the project and its own temp folder; the studio's record of the run (.studio/) is out of its reach.
 //   macOS: Seatbelt (sandbox-exec). Linux: bubblewrap when installed (the hosted service installs it). Elsewhere, or
-//   without either, the shell runs unconfined, unless FRAMETELL_SANDBOX_REQUIRED or FRAMETELL_SANDBOX_NONET is set.
-// FRAMETELL_SANDBOX_HIDE adds folders to keep out (comma-separated): a hosted service names where every account's
+//   without either, the shell runs unconfined, unless DOC2VIDEO_SANDBOX_REQUIRED or DOC2VIDEO_SANDBOX_NONET is set.
+// DOC2VIDEO_SANDBOX_HIDE adds folders to keep out (comma-separated): a hosted service names where every account's
 // projects live, so one film's agent cannot read another's.
-// FRAMETELL_SANDBOX_NONET=1 takes the network away too (and, under bubblewrap, every process but its own): the hosted
-// sandbox, where any request that leaves is sent with the run's credential. FRAMETELL_SANDBOX_REQUIRED=1 makes a missing
+// DOC2VIDEO_SANDBOX_NONET=1 takes the network away too (and, under bubblewrap, every process but its own): the hosted
+// sandbox, where any request that leaves is sent with the run's credential. DOC2VIDEO_SANDBOX_REQUIRED=1 makes a missing
 // sandbox an error instead of a shell left unconfined; asking for no network implies it (no network is never left to chance).
 // Under bubblewrap the sandbox also gets its own user namespace in which no further one can be made, no capabilities, and,
-// when FRAMETELL_SANDBOX_SECCOMP names a filter file (seccomp.ts; the hosted image writes one at build), a seccomp filter.
+// when DOC2VIDEO_SANDBOX_SECCOMP names a filter file (seccomp.ts; the hosted image writes one at build), a seccomp filter.
 // bwrap reads that filter from a descriptor, so the command is then `sh -c 'exec bwrap --seccomp 9 ... 9<file'`; a named
 // filter that cannot be read is an error, never a sandbox without it. usesBwrap() tells either form apart from no sandbox.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ENGINE_DIR, engineModulesDir } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR, engineModulesDir } from '@doc2video/engine/tools/project.mjs';
 
 const real = (p: string) => { try { return fs.realpathSync(p); } catch { return undefined; } };
-const extraHidden = () => (process.env.FRAMETELL_SANDBOX_HIDE || '').split(',').map((s) => s.trim()).filter(Boolean);
+const extraHidden = () => (process.env.DOC2VIDEO_SANDBOX_HIDE || '').split(',').map((s) => s.trim()).filter(Boolean);
 const inside = (p: string, dir: string) => p === dir || p.startsWith(dir.endsWith(path.sep) ? dir : dir + path.sep);
 
 /** what a tool run from the project needs to read besides it: the engine and its modules (pnpm links them from
@@ -64,10 +64,10 @@ const q = (p: string) => JSON.stringify(p);   // a Seatbelt string literal
 
 /** the seccomp filter file the hosted image names, checked readable (a named one that is missing is an error) */
 function seccompFile(): string | undefined {
-  const f = process.env.FRAMETELL_SANDBOX_SECCOMP;
+  const f = process.env.DOC2VIDEO_SANDBOX_SECCOMP;
   if (!f) return undefined;
   try { fs.accessSync(f, fs.constants.R_OK); if (!fs.statSync(f).isFile() || fs.statSync(f).size === 0 || fs.statSync(f).size % 8) throw new Error('not a filter'); }
-  catch (e) { throw new Error(`FRAMETELL_SANDBOX_SECCOMP names ${f}, which is not a readable seccomp filter: ${(e as Error).message}`); }
+  catch (e) { throw new Error(`DOC2VIDEO_SANDBOX_SECCOMP names ${f}, which is not a readable seccomp filter: ${(e as Error).message}`); }
   return f;
 }
 
@@ -76,8 +76,8 @@ const SECCOMP_SH = 'exec bwrap --seccomp 9 "$@" 9<"$0"';
 /** whether a command confine() returned runs in bubblewrap (directly, or through the shell that hands it its seccomp filter) */
 export const usesBwrap = (cmd: string, argv: string[]): boolean => cmd === 'bwrap' || (cmd === '/bin/sh' && argv[0] === '-c' && argv[1] === SECCOMP_SH);
 
-const nonet = () => process.env.FRAMETELL_SANDBOX_NONET === '1';
-const required = () => process.env.FRAMETELL_SANDBOX_REQUIRED === '1';
+const nonet = () => process.env.DOC2VIDEO_SANDBOX_NONET === '1';
+const required = () => process.env.DOC2VIDEO_SANDBOX_REQUIRED === '1';
 
 /** the command that runs `cmd argv` confined to `root` (the same command where no sandbox is available) */
 export function confine(root: string, cmd: string, argv: string[], platform: NodeJS.Platform = process.platform): [string, string[]] {
@@ -97,7 +97,7 @@ export function confine(root: string, cmd: string, argv: string[], platform: Nod
     return ['/usr/bin/sandbox-exec', ['-p', profile, cmd, ...argv]];
   }
   if (platform === 'linux' && hasBwrap()) return bwrapCommand(r, cmd, argv);
-  if (required() || nonet()) throw new Error('FRAMETELL_SANDBOX_REQUIRED is set (FRAMETELL_SANDBOX_NONET requires it too), but there is no sandbox here (bubblewrap on Linux, sandbox-exec on macOS)');
+  if (required() || nonet()) throw new Error('DOC2VIDEO_SANDBOX_REQUIRED is set (DOC2VIDEO_SANDBOX_NONET requires it too), but there is no sandbox here (bubblewrap on Linux, sandbox-exec on macOS)');
   return [cmd, argv];
 }
 

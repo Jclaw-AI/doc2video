@@ -40,7 +40,7 @@ export function Home({ openSettings, prefsStamp }: { openSettings: (section?: st
   const assetsRef = useRef(assets); assetsRef.current = assets;
   useEffect(() => () => { for (const a of assetsRef.current) if (a.preview) URL.revokeObjectURL(a.preview); }, []);
   const assetInput = useRef<HTMLInputElement>(null);
-  // ?topic= starts the box with an idea typed elsewhere (frametell.ai's landing page)
+  // ?topic= starts the box with an idea typed elsewhere (a landing page)
   const [topic, setTopic] = useState(() => new URLSearchParams(location.search).get('topic') || '');
   const [duration, setDuration] = useState(60);
   // landscape (16:9) unless portrait (9:16) is picked
@@ -49,7 +49,7 @@ export function Home({ openSettings, prefsStamp }: { openSettings: (section?: st
   const credits = useCredits();
   const estimate = credits ? Math.ceil((duration / 60) * credits.perMinute) : 0;
   const [lang, setLang] = useState<'zh' | 'en'>();
-  // ?style= starts with a style picked elsewhere (frametell.ai's style market)
+  // ?style= starts with a style picked elsewhere (a style gallery)
   const [style, setStyle] = useState<string | undefined>(() => new URLSearchParams(location.search).get('style') || undefined);
   const [model, setModel] = useState<string>();
   const [pageModel, setPageModel] = useState<string | null>();   // null: the director's

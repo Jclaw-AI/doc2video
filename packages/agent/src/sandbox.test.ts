@@ -11,10 +11,10 @@ import { Project, childCmd, cutFrame, engineCmd, gateResult, nodeEnv, projectFil
 import { openProjectFile } from './projectfs.js';
 import crypto from 'node:crypto';
 import { plantScript } from './testing.js';
-import { narrate, scriptData, type TtsProvider } from '@frametell/voice';
-import { FFMPEG } from '@frametell/engine/tools/bins.mjs';
+import { narrate, scriptData, type TtsProvider } from '@doc2video/voice';
+import { FFMPEG } from '@doc2video/engine/tools/bins.mjs';
 import { fileTools } from './tools/files.js';
-import { ENGINE_DIR, engineModulesDir } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR, engineModulesDir } from '@doc2video/engine/tools/project.mjs';
 
 const sandboxed = process.platform === 'darwin' || (process.platform === 'linux' && (() => { try { execFileSync('bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', 'true'], { stdio: 'ignore' }); return true; } catch { return false; } })());
 
@@ -24,8 +24,8 @@ test('the shell reads and writes its project, and nothing in a folder kept out n
   fs.mkdirSync(root); fs.mkdirSync(other);
   fs.writeFileSync(path.join(root, 'page.js'), 'mine\n');
   fs.writeFileSync(path.join(other, 'secret.txt'), 'theirs');
-  const was = process.env.FRAMETELL_SANDBOX_HIDE;
-  process.env.FRAMETELL_SANDBOX_HIDE = other;
+  const was = process.env.DOC2VIDEO_SANDBOX_HIDE;
+  process.env.DOC2VIDEO_SANDBOX_HIDE = other;
   const sh = (c: string) => { const [cmd, argv] = confine(root, 'bash', ['-c', c]); const r = spawnSync(cmd, argv, { cwd: root, encoding: 'utf8' }); return { code: r.status, out: (r.stdout + r.stderr).trim() }; };
   try {
     assert.equal(sh('cat page.js && echo new > out.txt && cat out.txt').out, 'mine\nnew');
@@ -42,7 +42,7 @@ test('the shell reads and writes its project, and nothing in a folder kept out n
     assert.ok(!fs.existsSync(path.join(root, '.git/hooks/pre-commit')) && !fs.existsSync(path.join(root, '.git-old')));
     assert.equal(fs.readFileSync(path.join(root, '.git/config'), 'utf8'), '[core]\n');
   } finally {
-    if (was === undefined) delete process.env.FRAMETELL_SANDBOX_HIDE; else process.env.FRAMETELL_SANDBOX_HIDE = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_HIDE; else process.env.DOC2VIDEO_SANDBOX_HIDE = was;
   }
 });
 
@@ -66,49 +66,49 @@ test('with no network asked for, the shell cannot reach even this machine', { sk
   const probe = `"${process.execPath}" -e "fetch('http://127.0.0.1:${(server.address() as AddressInfo).port}').then(r=>r.text()).then(console.log,()=>console.log('blocked'))"`;
   try {
     assert.match(await confined(probe, {}), /reached/);
-    assert.match(await confined(probe, { FRAMETELL_SANDBOX_NONET: '1' }), /blocked/);
+    assert.match(await confined(probe, { DOC2VIDEO_SANDBOX_NONET: '1' }), /blocked/);
   } finally { server.close(); }
 });
 
 test('with no network asked for on Linux, the shell sees no process outside its own', { skip: (process.platform !== 'linux' || !sandboxed) && 'bubblewrap only' }, async () => {
   const probe = `test -e /proc/${process.pid} && echo seen || echo hidden`;
   assert.match(await confined(probe, {}), /seen/);
-  assert.match(await confined(probe, { FRAMETELL_SANDBOX_NONET: '1' }), /hidden/);
+  assert.match(await confined(probe, { DOC2VIDEO_SANDBOX_NONET: '1' }), /hidden/);
 });
 
 test('a sandbox that is required and missing is an error, not a shell left open', () => {
-  const was = process.env.FRAMETELL_SANDBOX_REQUIRED;
+  const was = process.env.DOC2VIDEO_SANDBOX_REQUIRED;
   try {
-    delete process.env.FRAMETELL_SANDBOX_REQUIRED;
+    delete process.env.DOC2VIDEO_SANDBOX_REQUIRED;
     assert.deepEqual(confine('/tmp', 'bash', ['-c', 'true'], 'win32'), ['bash', ['-c', 'true']]);
-    process.env.FRAMETELL_SANDBOX_REQUIRED = '1';
-    assert.throws(() => confine('/tmp', 'bash', ['-c', 'true'], 'win32'), /FRAMETELL_SANDBOX_REQUIRED/);
-  } finally { if (was === undefined) delete process.env.FRAMETELL_SANDBOX_REQUIRED; else process.env.FRAMETELL_SANDBOX_REQUIRED = was; }
+    process.env.DOC2VIDEO_SANDBOX_REQUIRED = '1';
+    assert.throws(() => confine('/tmp', 'bash', ['-c', 'true'], 'win32'), /DOC2VIDEO_SANDBOX_REQUIRED/);
+  } finally { if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_REQUIRED; else process.env.DOC2VIDEO_SANDBOX_REQUIRED = was; }
 });
 
 test('asking for no network requires a sandbox too', () => {
-  const was = { r: process.env.FRAMETELL_SANDBOX_REQUIRED, n: process.env.FRAMETELL_SANDBOX_NONET };
+  const was = { r: process.env.DOC2VIDEO_SANDBOX_REQUIRED, n: process.env.DOC2VIDEO_SANDBOX_NONET };
   try {
-    delete process.env.FRAMETELL_SANDBOX_REQUIRED;
-    process.env.FRAMETELL_SANDBOX_NONET = '1';
-    assert.throws(() => confine('/tmp', 'bash', ['-c', 'true'], 'win32'), /FRAMETELL_SANDBOX_REQUIRED/);
+    delete process.env.DOC2VIDEO_SANDBOX_REQUIRED;
+    process.env.DOC2VIDEO_SANDBOX_NONET = '1';
+    assert.throws(() => confine('/tmp', 'bash', ['-c', 'true'], 'win32'), /DOC2VIDEO_SANDBOX_REQUIRED/);
   } finally {
-    if (was.r === undefined) delete process.env.FRAMETELL_SANDBOX_REQUIRED; else process.env.FRAMETELL_SANDBOX_REQUIRED = was.r;
-    if (was.n === undefined) delete process.env.FRAMETELL_SANDBOX_NONET; else process.env.FRAMETELL_SANDBOX_NONET = was.n;
+    if (was.r === undefined) delete process.env.DOC2VIDEO_SANDBOX_REQUIRED; else process.env.DOC2VIDEO_SANDBOX_REQUIRED = was.r;
+    if (was.n === undefined) delete process.env.DOC2VIDEO_SANDBOX_NONET; else process.env.DOC2VIDEO_SANDBOX_NONET = was.n;
   }
 });
 
 test('engine tools run as they always have, and inside the sandbox when the network is taken away', { skip: !sandboxed && 'no sandbox here' }, async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ft-engine-')));
-  const was = process.env.FRAMETELL_SANDBOX_NONET;
+  const was = process.env.DOC2VIDEO_SANDBOX_NONET;
   try {
-    delete process.env.FRAMETELL_SANDBOX_NONET;
+    delete process.env.DOC2VIDEO_SANDBOX_NONET;
     assert.deepEqual(engineCmd(root, ['tool.mjs', '--x']), [process.execPath, ['tool.mjs', '--x']]);
-    process.env.FRAMETELL_SANDBOX_NONET = '1';
+    process.env.DOC2VIDEO_SANDBOX_NONET = '1';
     const [cmd, argv] = engineCmd(root, ['tool.mjs']);
     assert.ok(usesBwrap(cmd, argv) || cmd === '/usr/bin/sandbox-exec', cmd);
   } finally {
-    if (was === undefined) delete process.env.FRAMETELL_SANDBOX_NONET; else process.env.FRAMETELL_SANDBOX_NONET = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_NONET; else process.env.DOC2VIDEO_SANDBOX_NONET = was;
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
@@ -128,7 +128,7 @@ const envVar = (env: Record<string, string | undefined>, name: string) =>
 
 test('the shell and the engine tools see only what they need of the environment, never a secret under any name', async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ft-env-')));
-  const planted = { BILLING_DATABASE_URL: 'postgres://u:p@h/db', REDIS_URL: 'rediss://default:pw@r:6379', STRIPE_SECRET_KEY: 'sk_x', NODE_OPTIONS: '--require /tmp/evil.js', FRAMETELL_SANDBOX_HIDE_X: 'kept' };
+  const planted = { BILLING_DATABASE_URL: 'postgres://u:p@h/db', REDIS_URL: 'rediss://default:pw@r:6379', STRIPE_SECRET_KEY: 'sk_x', NODE_OPTIONS: '--require /tmp/evil.js', DOC2VIDEO_SANDBOX_HIDE_X: 'kept' };
   const was = Object.fromEntries(Object.keys(planted).map((k) => [k, process.env[k]]));
   Object.assign(process.env, planted);
   try {
@@ -140,7 +140,7 @@ test('the shell and the engine tools see only what they need of the environment,
     assert.match(out, /^PATH=/m); assert.match(out, /^HOME=/m);
     const env = nodeEnv({ SNAP_TILE: '320' });
     for (const k of ['BILLING_DATABASE_URL', 'REDIS_URL', 'STRIPE_SECRET_KEY', 'NODE_OPTIONS']) assert.equal(envVar(env, k), undefined, `${k} reached the engine tools`);
-    assert.equal(envVar(env, 'SNAP_TILE'), '320'); assert.equal(envVar(env, 'PATH'), process.env.PATH); assert.equal(envVar(env, 'FRAMETELL_SANDBOX_HIDE_X'), 'kept');
+    assert.equal(envVar(env, 'SNAP_TILE'), '320'); assert.equal(envVar(env, 'PATH'), process.env.PATH); assert.equal(envVar(env, 'DOC2VIDEO_SANDBOX_HIDE_X'), 'kept');
   } finally {
     for (const [k, v] of Object.entries(was)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
     fs.rmSync(root, { recursive: true, force: true });
@@ -173,17 +173,17 @@ test('a project\'s engine link pointed at a folder kept out does not let that fo
   fs.writeFileSync(path.join(others, 'node_modules', 'secret.txt'), 'theirs too');
   fs.symlinkSync(others, path.join(root, 'engine'));
   fs.symlinkSync(path.join(others, 'node_modules'), path.join(root, 'engine_modules'));
-  const was = process.env.FRAMETELL_SANDBOX_HIDE;
-  process.env.FRAMETELL_SANDBOX_HIDE = others;
+  const was = process.env.DOC2VIDEO_SANDBOX_HIDE;
+  process.env.DOC2VIDEO_SANDBOX_HIDE = others;
   const sh = (c: string) => { const [cmd, argv] = confine(root, 'bash', ['-c', c]); const r = spawnSync(cmd, argv, { cwd: root, encoding: 'utf8' }); return (r.stdout + r.stderr).trim(); };
   try {
     assert.ok(!sh('cat engine/secret.txt').includes('theirs'));
     assert.ok(!sh(`cat ${JSON.stringify(path.join(others, 'secret.txt'))}`).includes('theirs'));
     assert.ok(!sh('cat engine_modules/secret.txt').includes('theirs'));
-    assert.equal(JSON.parse(sh(`cat ${JSON.stringify(path.join(ENGINE_DIR, 'package.json'))}`)).name, '@frametell/engine');
+    assert.equal(JSON.parse(sh(`cat ${JSON.stringify(path.join(ENGINE_DIR, 'package.json'))}`)).name, '@doc2video/engine');
     assert.match(sh(`cat ${JSON.stringify(path.join(engineModulesDir(), 'roughjs', 'package.json'))}`), /"name": "roughjs"/);
   } finally {
-    if (was === undefined) delete process.env.FRAMETELL_SANDBOX_HIDE; else process.env.FRAMETELL_SANDBOX_HIDE = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_HIDE; else process.env.DOC2VIDEO_SANDBOX_HIDE = was;
     fs.rmSync(base, { recursive: true, force: true });
   }
 });
@@ -192,34 +192,34 @@ test('with no network asked for, script.js read for the narration runs confined:
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ft-scriptconf-')));
   const root = path.join(base, 'project'), marker = path.join(base, 'marker.txt');
   plantScript(root, marker);
-  const was = { n: process.env.FRAMETELL_SANDBOX_NONET, h: process.env.FRAMETELL_SANDBOX_HIDE };
+  const was = { n: process.env.DOC2VIDEO_SANDBOX_NONET, h: process.env.DOC2VIDEO_SANDBOX_HIDE };
   try {
-    process.env.FRAMETELL_SANDBOX_NONET = '1';
-    process.env.FRAMETELL_SANDBOX_HIDE = base;   // the folder around the project, as a host hides every other account's
+    process.env.DOC2VIDEO_SANDBOX_NONET = '1';
+    process.env.DOC2VIDEO_SANDBOX_HIDE = base;   // the folder around the project, as a host hides every other account's
     const data = await scriptData(root, childCmd);
     assert.deepEqual(data.pages.map((p) => p.id), ['p01']);
     assert.equal(fs.existsSync(marker), false);
   } finally {
-    for (const [k, v] of [['FRAMETELL_SANDBOX_NONET', was.n], ['FRAMETELL_SANDBOX_HIDE', was.h]] as const) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    for (const [k, v] of [['DOC2VIDEO_SANDBOX_NONET', was.n], ['DOC2VIDEO_SANDBOX_HIDE', was.h]] as const) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
     fs.rmSync(base, { recursive: true, force: true });
   }
 });
 
 test('with no network asked for, frames are cut and the film is checked in the sandbox, from the opened file', { skip: (process.platform !== 'linux' || !sandboxed) && 'bubblewrap only' }, async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ft-cut-')));
-  const was = process.env.FRAMETELL_SANDBOX_NONET;
+  const was = process.env.DOC2VIDEO_SANDBOX_NONET;
   try {
     fs.mkdirSync(path.join(root, 'out'));
     const film = path.join(root, 'out', 'f.mp4');
     execFileSync(FFMPEG, ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=160x90:rate=12:duration=2', '-pix_fmt', 'yuv420p', film]);
-    process.env.FRAMETELL_SANDBOX_NONET = '1';
+    process.env.DOC2VIDEO_SANDBOX_NONET = '1';
     const p = new Project(root);
     const [rel] = await p.stills([1], film);
     assert.deepEqual([...fs.readFileSync(path.join(root, rel)).subarray(0, 2)], [0xff, 0xd8]);
     const g = await p.gate(film);
     assert.ok(Math.abs(g.duration - 2) < 0.2, String(g.duration));
   } finally {
-    if (was === undefined) delete process.env.FRAMETELL_SANDBOX_NONET; else process.env.FRAMETELL_SANDBOX_NONET = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_NONET; else process.env.DOC2VIDEO_SANDBOX_NONET = was;
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
@@ -376,7 +376,7 @@ test('narration never writes outside the project: a page id that is a path is re
 });
 
 test('an export through a renderer hands on the final plan\'s segment names, its backend and why not the GPU', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-segs-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-segs-'));
   try {
     const renderer = async (d: string) => {
       fs.mkdirSync(path.join(d, 'out'), { recursive: true });

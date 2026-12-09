@@ -15,7 +15,7 @@ export default {
   exportDir: {
     title: '导出位置',
     desc: '每次导出 mp4，带字幕和无字幕两版都会另存一份到这里，同名的旧版会被替换。不填就只留在项目里。',
-    placeholder: '~/Movies/帧言',
+    placeholder: '~/Movies/doc2video',
     choose: '选择文件夹…',
     clear: '不另存',
   },
@@ -81,6 +81,6 @@ export default {
     ffmpeg: '视频编码',
     git: '版本记录（撤销）',
     node: 'Node.js',
-    where: '设置保存在 ~/.frametell/config.json，仅本机用户可读。',
+    where: '设置保存在 ~/.doc2video/config.json，仅本机用户可读。',
   },
 };

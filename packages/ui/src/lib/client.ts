@@ -3,13 +3,13 @@
 import { t } from '../i18n';
 import type {
   EnvCheck, LoggedEvent, ModelInfo, NewProjectInput, PageTiming, ProjectSummary, ProviderSpec, PublicSettings, SettingsPatch, StyleInfo, Timeline, UserRef, Voice, VoicesView,
-} from '@frametell/core/types';
+} from '@doc2video/core/types';
 
 export type { EnvCheck, LoggedEvent, ModelInfo, NewProjectInput, PageTiming, ProjectSummary, ProviderSpec, PublicSettings, SettingsPatch, StyleInfo, Timeline, UserRef, Voice, VoicesView };
 export type ProjectView = ProjectSummary & { previewBase: string };
 
-// The film's assets (素材): @frametell/agent's types, re-exported by the core (types only, erased from the bundle)
-import type { UserAsset, UserAssetType } from '@frametell/core';
+// The film's assets (素材): @doc2video/agent's types, re-exported by the core (types only, erased from the bundle)
+import type { UserAsset, UserAssetType } from '@doc2video/core';
 export type { UserAsset, UserAssetType };
 /** one of the account's assets in a host's library (Cloud 素材库); `url` and `thumb` are URLs */
 export interface LibraryAsset { id: string; name: string; note: string; type: UserAssetType; w: number; h: number; bytes: number; url: string; thumb: string; createdAt: string }
@@ -91,7 +91,7 @@ export interface StudioClient {
   pickFolder?(current?: string): Promise<string | undefined>;
   /** a URL for a file inside the project (preview player, snapshot, video) */
   fileUrl(p: ProjectView, rel: string): string;
-  /** set by a hosted service (Frametell Cloud): it runs the models and voices, so the panel leaves out settings, the
+  /** set by a hosted service (doc2video Cloud): it runs the models and voices, so the panel leaves out settings, the
    * model choice and voices it cannot use, and shows the account instead */
   hosted?: Hosted;
 }
@@ -251,6 +251,6 @@ export const hosted = client.hosted;
 /** an exported mp4 to save, named after the film: `?download=` asks the server to send it as an attachment, since a
  * browser ignores <a download> for a file on another origin (a hosted service's previews) and plays it instead */
 export const downloadUrl = (p: ProjectView, rel: string, noSubs = false) => {
-  const name = `${(p.title || 'frametell').replace(/[\\/:*?"<>|]+/g, ' ').trim()}${noSubs ? '-nosubs' : ''}.mp4`;
+  const name = `${(p.title || 'doc2video').replace(/[\\/:*?"<>|]+/g, ' ').trim()}${noSubs ? '-nosubs' : ''}.mp4`;
   return `${client.fileUrl(p, rel)}?download=${encodeURIComponent(name)}`;
 };

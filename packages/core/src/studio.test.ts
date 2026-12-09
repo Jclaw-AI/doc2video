@@ -16,7 +16,7 @@ function memoryConfig(initial: Partial<Config> = {}): ConfigStore & { saved: Con
 }
 
 test('a Studio keeps its projects and settings where it is told', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-studio-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-studio-'));
   try {
     const config = memoryConfig({ keys: { anthropic: 'sk-ant-0123456789abcdef' }, defaults: { style: 'chalkboard' } as Config['defaults'] });
     const studio = new Studio({ dataDir, config });
@@ -32,8 +32,8 @@ test('a Studio keeps its projects and settings where it is told', () => {
 });
 
 test('two Studios in one process do not see each other', () => {
-  const a = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-a-'));
-  const b = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-b-'));
+  const a = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-a-'));
+  const b = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-b-'));
   try {
     const one = new Studio({ dataDir: a, config: memoryConfig({ keys: { anthropic: 'sk-ant-aaaaaaaaaaaaaaaa' } }) });
     const two = new Studio({ dataDir: b, config: memoryConfig() });
@@ -50,7 +50,7 @@ test('two Studios in one process do not see each other', () => {
 });
 
 test('a project can be deleted, but not while another process is making it, and only by its own id', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-delete-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-delete-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig() });
     const now = new Date().toISOString();
@@ -74,7 +74,7 @@ test('a project can be deleted, but not while another process is making it, and 
 });
 
 test('after a restart, a run cut short is picked up again, a paused one is left alone', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-resume-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-resume-'));
   try {
     const now = new Date().toISOString();
     const make = (id: string, ...after: object[]) => {
@@ -100,7 +100,7 @@ test('after a restart, a run cut short is picked up again, a paused one is left 
 });
 
 test('continuing a paused film says so at once, before the director is ready', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-continue-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-continue-'));
   try {
     const id = '2026-10-12-paused0000002', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
     fs.mkdirSync(path.join(dir, '.studio'), { recursive: true });
@@ -121,7 +121,7 @@ test('continuing a paused film says so at once, before the director is ready', a
 });
 
 test('an ElevenLabs voice list is fetched once per key and shared, and a failed fetch is tried again', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-studio-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-studio-'));
   const real = globalThis.fetch;
   let calls = 0, fail = true;
   globalThis.fetch = (async () => {
@@ -143,7 +143,7 @@ test('an ElevenLabs voice list is fetched once per key and shared, and a failed 
 });
 
 test('a finished film exports even when the model it was made with is gone', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-export-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-export-'));
   try {
     // made with a provider this version no longer has: drawing more would need a model, exporting does not
     const id = '2026-10-12-export0000001', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
@@ -165,7 +165,7 @@ test('a finished film exports even when the model it was made with is gone', asy
 });
 
 test('a new film keeps its style notes and look, the look checked', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-look-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-look-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig({ defaults: { model: 'anthropic/x' } as Config['defaults'] }) });
     const p = studio.createProject({ topic: '鲲鹏', styleNotes: '  - 留白多一点  ', look: { palette: { red: '#a8301f', nope: 'x' } } }, []);
@@ -178,7 +178,7 @@ test('a new film keeps its style notes and look, the look checked', async () => 
 });
 
 test('a new film\'s placeholder opening speaks the film\'s language until the director writes the script', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-lang-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-lang-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig({ defaults: { model: 'anthropic/x' } as Config['defaults'] }), linkProjects: false });
     const script = (lang: 'zh' | 'en') => {
@@ -194,7 +194,7 @@ test('a new film\'s placeholder opening speaks the film\'s language until the di
 });
 
 test('a new film keeps its brand, checked, and its files in assets/brand/: only those the brief names, under plain names', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-brand-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-brand-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig({ defaults: { model: 'anthropic/x' } as Config['defaults'] }), linkProjects: false, brand: true });
     const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 20"/>');
@@ -216,7 +216,7 @@ test('a new film keeps its brand, checked, and its files in assets/brand/: only 
 });
 
 test('a Studio not opened for brands ignores a brand brief and its files', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-nobrand-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-nobrand-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig({ defaults: { model: 'anthropic/x' } as Config['defaults'] }), linkProjects: false });
     const p = studio.createProject({ topic: 'tides', brand: { name: 'Tidewise', assets: [{ file: 'a1.svg', kind: 'logo', name: 'Logo', note: '', w: 60, h: 20, alpha: true }] } },
@@ -229,7 +229,7 @@ test('a Studio not opened for brands ignores a brand brief and its files', () =>
 });
 
 test('a run asks for its settings with its own project; everything else asks without one', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-ctx-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-ctx-'));
   const asked: (string | undefined)[] = [];
   const base = withDefaults({ defaults: { model: 'anthropic/claude-opus-5-5' } as Config['defaults'] });
   const config: ConfigStore = { load: (ctx) => { asked.push(ctx?.project); return structuredClone(base); }, save() {} };
@@ -244,8 +244,8 @@ test('a run asks for its settings with its own project; everything else asks wit
 });
 
 test('a preview serves only the project\'s own files and the installed engine, never a planted link', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-studio-'));
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-outside-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-studio-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-outside-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig() });
     const root = path.join(dataDir, 'projects', 'p1');
@@ -263,7 +263,7 @@ test('a preview serves only the project\'s own files and the installed engine, n
     fs.symlinkSync(path.join(outside, 'dir'), path.join(root, 'linked'));
     assert.equal(studio.projectFile('p1', 'linked/a.txt'), null);
     // the engine, through the project's real links
-    const { linkProject, ENGINE_DIR } = await import('@frametell/engine/tools/project.mjs');
+    const { linkProject, ENGINE_DIR } = await import('@doc2video/engine/tools/project.mjs');
     linkProject(root);
     assert.ok(fs.existsSync(path.join(ENGINE_DIR, 'package.json')));
     assert.equal(studio.projectFile('p1', 'engine/package.json'), path.join(root, 'engine', 'package.json'));
@@ -278,8 +278,8 @@ test('a preview serves only the project\'s own files and the installed engine, n
 });
 
 test('openProjectFile opens first and checks what it opened: a link out is refused and closed, a file of the project or the engine is served from its descriptor', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-studio-'));
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-outside-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-studio-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-outside-'));
   // the open descriptors, where the system lists them (not on Windows, which has no /dev/fd)
   const fds = () => (fs.existsSync('/dev/fd') ? fs.readdirSync('/dev/fd').length : 0);
   const read = (fd: number, size: number) => { const b = Buffer.alloc(size); fs.readSync(fd, b, 0, size, 0); return b.toString(); };
@@ -314,7 +314,7 @@ test('openProjectFile opens first and checks what it opened: a link out is refus
     } finally { fs.closeSync(f.fd); }
     assert.equal(studio.openProjectFile('p1', 'pages/a.js'), null);   // and asked again, the swapped link is refused
     // the engine, through the project's real links
-    const { linkProject } = await import('@frametell/engine/tools/project.mjs');
+    const { linkProject } = await import('@doc2video/engine/tools/project.mjs');
     linkProject(root);
     const e = studio.openProjectFile('p1', 'engine/package.json')!;
     assert.ok(e);
@@ -331,7 +331,7 @@ test('openProjectFile opens first and checks what it opened: a link out is refus
 });
 
 test('the preview never serves the studio\'s record, not even through a link into .studio', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-studio-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-studio-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig() });
     const root = path.join(dataDir, 'projects', 'p1');
@@ -356,8 +356,8 @@ test('the preview never serves the studio\'s record, not even through a link int
 const hasFfmpeg = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
 
 test('frames are cut only from a film that is a file of the project: a film named in state.json that links out is ignored', { skip: !hasFfmpeg && 'no ffmpeg' }, async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-studio-'));
-  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-outside-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-studio-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-outside-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig() });
     const root = path.join(dataDir, 'projects', 'p1');
@@ -384,7 +384,7 @@ test('frames are cut only from a film that is a file of the project: a film name
 });
 
 test('a host hears every event of every run, with its project, and a host that throws stops nothing', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-onevent-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-onevent-'));
   const err = console.error;
   console.error = () => {};
   try {
@@ -409,7 +409,7 @@ test('a host hears every event of every run, with its project, and a host that t
 });
 
 test('a run numbers on from the highest event logged, not the count of lines (a host rebuilt the log with a gap)', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-maxseq-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-maxseq-'));
   try {
     const id = '2026-10-15-max000000001', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
     fs.mkdirSync(path.join(dir, '.studio'), { recursive: true });
@@ -425,7 +425,7 @@ test('a run numbers on from the highest event logged, not the count of lines (a 
 });
 
 test('a run log whose last line was cut short still opens, and numbers on from the highest event', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-cut-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-cut-'));
   try {
     const id = '2026-10-15-cut000000001', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
     fs.mkdirSync(path.join(dir, '.studio'), { recursive: true });
@@ -441,7 +441,7 @@ test('a run log whose last line was cut short still opens, and numbers on from t
 });
 
 test('a host can open a Studio that leaves every project folder as it is, and create a project without starting it', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-nolink-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-nolink-'));
   try {
     const stray = path.join(dataDir, 'projects', '2026-10-15-stray0000001');
     fs.mkdirSync(stray, { recursive: true });
@@ -456,7 +456,7 @@ test('a host can open a Studio that leaves every project folder as it is, and cr
 });
 
 test('a run gives its project a history before any agent can touch it', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-githist-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-githist-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig({ defaults: { model: 'nowhere/none' } as never }) });
     const p = studio.createProject({ topic: 'tides' }, [], { start: false });
@@ -468,7 +468,7 @@ test('a run gives its project a history before any agent can touch it', async ()
 });
 
 test('a halted run stops at once and logs nothing; the host that opens the film next finds it cut short', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-halt-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-halt-'));
   const off: (() => void)[] = [];   // each subscription holds a file watch: let go in the end, even when an assertion fails
   try {
     const id = '2026-10-15-halt00000001', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
@@ -500,7 +500,7 @@ test('a halted run stops at once and logs nothing; the host that opens the film 
 });
 
 test('a film\'s cover is chosen in cover.json: an mp4 made before is out of date, the first page clears it, a link is never read', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-cover-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-cover-'));
   try {
     const id = '2026-10-17-cover0000001', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
     fs.mkdirSync(path.join(dir, '.studio'), { recursive: true });
@@ -530,7 +530,7 @@ test('a film\'s cover is chosen in cover.json: an mp4 made before is out of date
 });
 
 test('a picture of the user\'s own as the cover: kept by its hash, checked by its bytes, gone when a page is chosen', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-cover-img-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-cover-img-'));
   try {
     const id = '2026-10-19-coverimg0001', dir = path.join(dataDir, 'projects', id), now = new Date().toISOString();
     fs.mkdirSync(path.join(dir, '.studio'), { recursive: true });
@@ -568,7 +568,7 @@ test('a picture of the user\'s own as the cover: kept by its hash, checked by it
 });
 
 test('a new film takes the user\'s pictures before it starts, and a refused one refuses the film', () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-assets-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-assets-'));
   try {
     const studio = new Studio({ dataDir, config: memoryConfig({ defaults: { model: 'anthropic/x' } as Config['defaults'] }), linkProjects: false });
     const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 10"/>');

@@ -1,4 +1,4 @@
-# Frametell · Page agent (one page at a time)
+# doc2video · Page agent (one page at a time)
 
 You turn **one page** of the storyboard into drawing code, `pages/<id>.js`. You work inside the project directory and every path is relative to it; the engine is in `engine/` (read-only). The narration is already voiced, and the timeline follows the real voice.
 

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { USER_ASSETS_DIR, USER_ASSETS_MANIFEST, USER_ASSETS_MAX, USER_ASSET_FILE, cleanUserAssets, userAssets, writeIn, type UserAsset, type UserAssetType } from '@frametell/agent';
+import { USER_ASSETS_DIR, USER_ASSETS_MANIFEST, USER_ASSETS_MAX, USER_ASSET_FILE, cleanUserAssets, userAssets, writeIn, type UserAsset, type UserAssetType } from '@doc2video/agent';
 import { sanitizeSvg } from './svg.js';
 import { tr } from './i18n.js';
 

@@ -179,7 +179,7 @@ export const VOLCENGINE_VOICES: Voice[] = [
 export function bundledSample(id: string): string | undefined {
   if (!/^[\w.-]+$/.test(id)) return undefined;
   // found through the package itself, so it still resolves when the code is bundled (the desktop app)
-  const f = path.join(path.dirname(createRequire(import.meta.url).resolve('@frametell/voice/package.json')), 'samples', `${id}.mp3`);
+  const f = path.join(path.dirname(createRequire(import.meta.url).resolve('@doc2video/voice/package.json')), 'samples', `${id}.mp3`);
   return fs.existsSync(f) ? f : undefined;
 }
 

@@ -4,7 +4,7 @@
 //   - one complete page from the style's benchmark project, as a worked example of the grammar
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR } from '@doc2video/engine/tools/project.mjs';
 
 /** "P.name(args)" + its doc comment, for every `B.name = function (args)` in a component file */
 export function componentDocs(file: string): string[] {

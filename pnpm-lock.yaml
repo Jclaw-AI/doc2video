@@ -17,22 +17,22 @@ importers:
 
   apps/cli:
     dependencies:
-      '@frametell/agent':
+      '@doc2video/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@frametell/core':
+      '@doc2video/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@frametell/engine':
+      '@doc2video/engine':
         specifier: workspace:*
         version: link:../../packages/engine
-      '@frametell/models':
+      '@doc2video/models':
         specifier: workspace:*
         version: link:../../packages/models
-      '@frametell/ui':
+      '@doc2video/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@frametell/voice':
+      '@doc2video/voice':
         specifier: workspace:*
         version: link:../../packages/voice
       '@hono/node-server':
@@ -44,10 +44,10 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@frametell/core':
+      '@doc2video/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@frametell/ui':
+      '@doc2video/ui':
         specifier: workspace:*
         version: link:../../packages/ui
     devDependencies:
@@ -60,21 +60,21 @@ importers:
 
   packages/agent:
     dependencies:
+      '@doc2video/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@doc2video/models':
+        specifier: workspace:*
+        version: link:../models
+      '@doc2video/voice':
+        specifier: workspace:*
+        version: link:../voice
       '@earendil-works/pi-agent-core':
         specifier: 1.1.0
         version: 1.1.0(@aws-sdk/credential-provider-node@3.972.85)(@modelcontextprotocol/sdk@1.32.1(zod@4.6.5))(@smithy/signature-v4@5.7.4)(undici@7.30.0)(ws@8.22.0)(zod@4.6.5)
       '@earendil-works/pi-ai':
         specifier: 1.1.0
         version: 1.1.0(@aws-sdk/credential-provider-node@3.972.85)(@modelcontextprotocol/sdk@1.32.1(zod@4.6.5))(@smithy/signature-v4@5.7.4)(undici@7.30.0)(ws@8.22.0)(zod@4.6.5)
-      '@frametell/engine':
-        specifier: workspace:*
-        version: link:../engine
-      '@frametell/models':
-        specifier: workspace:*
-        version: link:../models
-      '@frametell/voice':
-        specifier: workspace:*
-        version: link:../voice
       typebox:
         specifier: ^1.3.36
         version: 1.3.36
@@ -88,16 +88,16 @@ importers:
 
   packages/core:
     dependencies:
-      '@frametell/agent':
+      '@doc2video/agent':
         specifier: workspace:*
         version: link:../agent
-      '@frametell/engine':
+      '@doc2video/engine':
         specifier: workspace:*
         version: link:../engine
-      '@frametell/models':
+      '@doc2video/models':
         specifier: workspace:*
         version: link:../models
-      '@frametell/voice':
+      '@doc2video/voice':
         specifier: workspace:*
         version: link:../voice
       jszip:
@@ -161,6 +161,9 @@ importers:
 
   packages/ui:
     devDependencies:
+      '@doc2video/core':
+        specifier: workspace:*
+        version: link:../core
       '@fontsource-variable/inter':
         specifier: 5.2.6
         version: 5.2.6
@@ -170,9 +173,6 @@ importers:
       '@fontsource/playfair-display':
         specifier: 5.2.6
         version: 5.2.6
-      '@frametell/core':
-        specifier: workspace:*
-        version: link:../core
       '@types/react':
         specifier: 19.1.13
         version: 19.1.13
@@ -215,7 +215,7 @@ importers:
 
   packages/voice:
     dependencies:
-      '@frametell/engine':
+      '@doc2video/engine':
         specifier: workspace:*
         version: link:../engine
 

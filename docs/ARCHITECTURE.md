@@ -1,8 +1,8 @@
 **English** · [简体中文](ARCHITECTURE.zh-CN.md)
 
-# Frametell architecture
+# doc2video architecture
 
-Frametell is an open-source product that runs locally. One command starts it and opens a full studio in your browser. The user uploads materials and picks a length and a style. The director agent first drafts a storyboard for the user to approve. Then it writes the narration, voices it, draws each page and checks its own work. Finally it renders a 1080p video, with SRT subtitles and publishing notes. The user never touches code.
+doc2video is an open-source product that runs locally. One command starts it and opens a full studio in your browser. The user uploads materials and picks a length and a style. The director agent first drafts a storyboard for the user to approve. Then it writes the narration, voices it, draws each page and checks its own work. Finally it renders a 1080p video, with SRT subtitles and publishing notes. The user never touches code.
 
 ```bash
 node apps/cli/dist/cli.js serve    # start the local server and open the studio (see the README for setup)
@@ -19,15 +19,15 @@ node apps/cli/dist/cli.js serve    # start the local server and open the studio 
 ## Repository layout
 
 ```
-frametell/
+doc2video/
 ├── packages/
-│   ├── engine/    @frametell/engine   video engine (from kit): page runtime, style packs, component library,
+│   ├── engine/    @doc2video/engine   video engine (from kit): page runtime, style packs, component library,
 │   │                                         rendering (Playwright + ffmpeg), lint / snap / pages tools
-│   ├── agent/     @frametell/agent    director agent: built on pi-agent-core; staged orchestration, tools, prompts
-│   ├── models/    @frametell/models   model catalog and providers: pi-ai built-ins + Volcengine Ark
-│   └── voice/     @frametell/voice    voiceover: Volcengine TTS 2.0, ElevenLabs; alignment of user recordings
+│   ├── agent/     @doc2video/agent    director agent: built on pi-agent-core; staged orchestration, tools, prompts
+│   ├── models/    @doc2video/models   model catalog and providers: pi-ai built-ins + Volcengine Ark
+│   └── voice/     @doc2video/voice    voiceover: Volcengine TTS 2.0, ElevenLabs; alignment of user recordings
 └── apps/
-    └── studio/    frametell           local server (HTTP + SSE) + web studio + CLI entry point
+    └── studio/    doc2video           local server (HTTP + SSE) + web studio + CLI entry point
 ```
 
 ## Runtime
@@ -39,7 +39,7 @@ frametell/
 | Studio | React 19 + Vite + Tailwind | Uses the Ink & Paper design language, dark by default |
 | Browser | `playwright-core` + system Chrome / Edge | If none is found, install Chromium with one click in the studio |
 | Video encoding | `ffmpeg-static` | Users don't need to install ffmpeg themselves |
-| Data directory | `~/.frametell/` | `config.json` (0600, holds keys), `projects/<id>/` (each one is a git repository) |
+| Data directory | `~/.doc2video/` | `config.json` (0600, holds keys), `projects/<id>/` (each one is a git repository) |
 
 ## Production pipeline
 

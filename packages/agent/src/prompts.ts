@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { ENGINE_DIR } from '@frametell/engine/tools/project.mjs';
-import { canvas, PORTRAIT_STAGE as PS } from '@frametell/engine/tools/canvas.mjs';
+import { ENGINE_DIR } from '@doc2video/engine/tools/project.mjs';
+import { canvas, PORTRAIT_STAGE as PS } from '@doc2video/engine/tools/canvas.mjs';
 import { Type } from 'typebox';
 import type { PageTiming, Storyboard, LintIssue } from './project.js';
 import type { AnswerTool } from './runtime/types.js';
@@ -17,7 +17,7 @@ import { assetPageNote, assetReviewNote, assetsSection, type UserAsset } from '.
 import { rhythmLines } from './rhythm.js';
 
 // found through the package itself, so it still resolves when the code is bundled (the desktop app)
-const DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('@frametell/agent/package.json')), 'prompts');
+const DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('@doc2video/agent/package.json')), 'prompts');
 const read = (f: string) => fs.readFileSync(path.join(DIR, f), 'utf8');
 const grammar = (style: string) => {
   const f = path.join(ENGINE_DIR, 'styles', style, 'GRAMMAR.md');
@@ -42,7 +42,7 @@ export function preferencesSection(preferences?: string) {
   return p ? `---\n# The user's standing preferences\n\nThe user wrote these in Settings, for every film they make. Follow them wherever they bear on your part of the work. This film's own request, and anything the user says while it is made, come first; the technical rules above always hold.\n\n<preferences>\n${p}\n</preferences>` : '';
 }
 
-/** A film's own look on top of its style: notes the user keeps with a style they shaped (in Frametell Cloud, from their
+/** A film's own look on top of its style: notes the user keeps with a style they shaped (in doc2video Cloud, from their
  *  own films). After the style card, so they are read as that style's details, not as a new style. */
 export function styleNotesSection(notes?: string) {
   const n = notes?.trim();

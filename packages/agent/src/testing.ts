@@ -1,4 +1,4 @@
-// Test fixtures (`@frametell/agent/testing`, not in the main entry). Each helper writes one fixture into a project
+// Test fixtures (`@doc2video/agent/testing`, not in the main entry). Each helper writes one fixture into a project
 // folder. A trace of one is `marker` appearing on disk or a request reaching `url`; nothing else is touched.
 import fs from 'node:fs';
 import path from 'node:path';

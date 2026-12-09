@@ -1,7 +1,7 @@
 // A page's place in the film's rhythm, as the director planned it in the storyboard (PLANNER.md "The film's rhythm"):
 // its energy, its signature move (API.md "Moves"), how it comes in, and its chapter card. Told to the page agent and the
 // reviewer in a line under the page's storyboard; '' for a page planned before these existed, so its prompt is unchanged.
-import { ENERGIES, MOVES } from '@frametell/engine/tools/storyboard-lint.mjs';
+import { ENERGIES, MOVES } from '@doc2video/engine/tools/storyboard-lint.mjs';
 import type { StoryPage } from './project.js';
 
 const TURN_SAYS: Record<string, string> = {

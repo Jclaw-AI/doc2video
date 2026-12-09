@@ -65,7 +65,7 @@ async function epub() {
 /** a hand-written two-page PDF: a big heading and body text in Helvetica */
 function pdf() {
   const streams = [
-    `BT /F1 24 Tf 72 720 Td (Frametell Overview) Tj ET BT /F1 11 Tf 72 680 Td (Studio turns your materials into explainer videos.) Tj ET BT /F1 11 Tf 72 660 Td (It runs locally and needs no cloud OCR.) Tj ET`,
+    `BT /F1 24 Tf 72 720 Td (doc2video Overview) Tj ET BT /F1 11 Tf 72 680 Td (Studio turns your materials into explainer videos.) Tj ET BT /F1 11 Tf 72 660 Td (It runs locally and needs no cloud OCR.) Tj ET`,
     `BT /F1 11 Tf 72 720 Td (Second page body text goes here for testing.) Tj ET`,
   ];
   const objs = [
@@ -92,7 +92,7 @@ test('docx: headings, paragraphs, tables and embedded pictures', async () => {
   const doc = files.find((f) => f.name === 'report.docx')!;
   assert.equal(doc.parsedTo, 'report.md');
   const md = fs.readFileSync(path.join(dir, 'report.md'), 'utf8');
-  assert.match(md, /^<!-- frametell: parsed from "report.docx" -->/);
+  assert.match(md, /^<!-- doc2video: parsed from "report.docx" -->/);
   assert.match(md, /^# report$/m);
   assert.match(md, /^## 第一章 缘起$/m);
   assert.match(md, /^这是正文 & 一些细节。$/m);
@@ -140,7 +140,7 @@ test('pdf: page headings, a large line becomes a heading, body text kept', async
   assert.equal(f.warning, undefined);
   const md = fs.readFileSync(path.join(dir, 'paper.md'), 'utf8');
   assert.match(md, /^## 第 1 页$/m);
-  assert.match(md, /^### Frametell Overview$/m);
+  assert.match(md, /^### doc2video Overview$/m);
   assert.match(md, /Studio turns your materials into explainer videos\./);
   assert.ok(md.indexOf('## 第 2 页') > md.indexOf('no cloud OCR'));
 });
@@ -191,7 +191,7 @@ test('htmlToMarkdown: nested and ordered lists', () => {
 const bwrap = process.platform === 'linux' && (() => { try { execFileSync('bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', 'true'], { stdio: 'ignore' }); return true; } catch { return false; } })();
 test('with no network, documents are parsed in a confined child, with the same result', { skip: !bwrap && 'bubblewrap only' }, async () => {
   const a = tmp(), b = tmp();
-  const was = process.env.FRAMETELL_SANDBOX_NONET;
+  const was = process.env.DOC2VIDEO_SANDBOX_NONET;
   // every child this process starts (Node publishes each one): the proof the parse ran in one, under bubblewrap
   const started: ChildProcess[] = [];
   const seen = (m: unknown) => { started.push((m as { process: ChildProcess }).process); };
@@ -200,7 +200,7 @@ test('with no network, documents are parsed in a confined child, with the same r
     fs.writeFileSync(path.join(b, 'r.docx'), await docx());
     const here = await prepareMaterials(a, 'zh');
     diagnostics.subscribe('child_process', seen);
-    process.env.FRAMETELL_SANDBOX_NONET = '1';
+    process.env.DOC2VIDEO_SANDBOX_NONET = '1';
     assert.deepEqual(await prepareMaterials(b, 'zh'), JSON.parse(JSON.stringify(here)));   // the child's answer is JSON: no keys left undefined
     assert.equal(fs.readFileSync(path.join(b, 'r.md'), 'utf8'), fs.readFileSync(path.join(a, 'r.md'), 'utf8'));
     const parse = started.map((c) => c.spawnargs).filter((x) => x.some((y) => y.endsWith('materials-child.js')));
@@ -208,7 +208,7 @@ test('with no network, documents are parsed in a confined child, with the same r
     assert.match(path.basename(parse[0][0]), /^bwrap$/, `the child ran unconfined: ${parse[0].join(' ')}`);
   } finally {
     diagnostics.unsubscribe('child_process', seen);
-    if (was === undefined) delete process.env.FRAMETELL_SANDBOX_NONET; else process.env.FRAMETELL_SANDBOX_NONET = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_NONET; else process.env.DOC2VIDEO_SANDBOX_NONET = was;
     for (const d of [a, b]) fs.rmSync(d, { recursive: true, force: true });
   }
 });

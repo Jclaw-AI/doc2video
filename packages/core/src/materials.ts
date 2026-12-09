@@ -23,8 +23,8 @@ const MAX_IMAGES = 40;
 /** below this many characters per page a PDF is most likely scanned */
 const SPARSE_CHARS_PER_PAGE = 40;
 
-const MARK = /^<!-- frametell: parsed from "(.*?)"(?: pages=(\d+))? -->/;
-const header = (source: string, pages?: number) => `<!-- frametell: parsed from "${source}"${pages ? ` pages=${pages}` : ''} -->\n\n`;
+const MARK = /^<!-- doc2video: parsed from "(.*?)"(?: pages=(\d+))? -->/;
+const header = (source: string, pages?: number) => `<!-- doc2video: parsed from "${source}"${pages ? ` pages=${pages}` : ''} -->\n\n`;
 
 export const kindOf = (name: string): MaterialKind | undefined =>
   DOCUMENT.test(name) ? 'document' : TEXT.test(name) ? 'text' : IMAGE.test(name) ? 'image' : undefined;
@@ -45,7 +45,7 @@ export type MaterialLang = keyof typeof LABELS;
  * surface, so they never run in the process that has the network. The child's answer is read as JSON, nothing more.
  */
 export async function prepareMaterials(dir: string, lang: MaterialLang = 'en'): Promise<{ files: PreparedMaterial[] }> {
-  if (process.env.FRAMETELL_SANDBOX_NONET !== '1') return parseMaterials(dir, lang);
+  if (process.env.DOC2VIDEO_SANDBOX_NONET !== '1') return parseMaterials(dir, lang);
   if (!fs.existsSync(dir)) return { files: [] };
   return parseInChild(dir, lang);
 }
@@ -68,7 +68,7 @@ const isEntry = (f: unknown): f is PreparedMaterial => {
  *  The child parsed documents from outside: its answer is taken only when every entry has the shape of one */
 export async function parseInChild(dir: string, lang: MaterialLang, script = fileURLToPath(new URL('./materials-child.js', import.meta.url))): Promise<{ files: PreparedMaterial[] }> {
   // loaded here, not at the top: the child imports this module and needs none of the agent
-  const { confinedCmd, nodeEnv } = await import('@frametell/agent');
+  const { confinedCmd, nodeEnv } = await import('@doc2video/agent');
   const [cmd, argv] = confinedCmd(dir, process.execPath, [script, lang]);
   const out = await new Promise<string>((ok, fail) => execFile(cmd, argv, { cwd: dir, env: nodeEnv(), encoding: 'utf8', timeout: 300_000, maxBuffer: 16 << 20 },
     (e, so, se) => (e ? fail(new Error(`the documents could not be read: ${String(se || e.message).trim().slice(-1000)}`)) : ok(String(so)))));

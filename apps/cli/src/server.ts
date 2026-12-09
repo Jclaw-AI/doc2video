@@ -10,9 +10,9 @@ import { Hono, type Context } from 'hono';
 import { serve } from '@hono/node-server';
 import { streamSSE } from 'hono/streaming';
 import { getCookie } from 'hono/cookie';
-import { DATA_DIR, Studio, tr, type LoggedEvent, type NewProjectInput, type NewUserAsset } from '@frametell/core';
+import { DATA_DIR, Studio, tr, type LoggedEvent, type NewProjectInput, type NewUserAsset } from '@doc2video/core';
 
-const UI_DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('@frametell/ui/package.json')), 'dist');
+const UI_DIR = path.join(path.dirname(createRequire(import.meta.url).resolve('@doc2video/ui/package.json')), 'dist');
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
@@ -49,7 +49,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
   app.use('*', async (c, next) => {
     const q = c.req.query('token');
     const ok = q === token || getCookie(c, 'fs_token') === token || c.req.header('x-studio-token') === token;
-    if (c.req.path.startsWith('/api') && !ok) return c.json({ error: tr('需要从 frametell 打开的链接访问', 'Open the studio from the link frametell printed') }, 401);
+    if (c.req.path.startsWith('/api') && !ok) return c.json({ error: tr('需要从 doc2video 打开的链接访问', 'Open the studio from the link doc2video printed') }, 401);
     await next();
     // handlers may return a raw Response (files, streams): attach the cookie to whatever went out
     if (q === token) c.res.headers.append('Set-Cookie', `fs_token=${token}; Path=/; HttpOnly; SameSite=Strict`);
@@ -197,7 +197,7 @@ export function createServer(studio = new Studio(), opts: { token?: string } = {
     const rel = decodeURIComponent(c.req.path.slice(1));
     const pick = (r: string) => { const abs = path.resolve(UI_DIR, r); return abs.startsWith(UI_DIR) && fs.existsSync(abs) && fs.statSync(abs).isFile() ? abs : null; };
     const f = pick(rel) || pick('index.html');
-    return f ? sendFile(c, f) : c.text(tr('面板还没有构建：pnpm --filter @frametell/ui build', 'The panel is not built yet: pnpm --filter @frametell/ui build'), 503);
+    return f ? sendFile(c, f) : c.text(tr('面板还没有构建：pnpm --filter @doc2video/ui build', 'The panel is not built yet: pnpm --filter @doc2video/ui build'), 503);
   });
 
   return { app, token };

@@ -4,10 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createProject, linkProject } from '@frametell/engine/tools/project.mjs';
-import { createCatalog } from '@frametell/models';
-import { ELEVENLABS_DEFAULT_VOICES, VOLCENGINE_VOICES, elevenLabsTts, volcengineTts } from '@frametell/voice';
-import { createWeb, langTag, gatewayDecider, openaiImages, userAssets, Director, findSources, hasSources, offlineWeb, openProjectFile, piRuntime, Project, readFd, writeIn, type AgentRuntime, type CreditFacts, type DirectorOptions, type MessageRoute, type Renderer, type StudioEvent, type Storyboard, type UserRef } from '@frametell/agent';
+import { createProject, linkProject } from '@doc2video/engine/tools/project.mjs';
+import { createCatalog } from '@doc2video/models';
+import { ELEVENLABS_DEFAULT_VOICES, VOLCENGINE_VOICES, elevenLabsTts, volcengineTts } from '@doc2video/voice';
+import { createWeb, langTag, gatewayDecider, openaiImages, userAssets, Director, findSources, hasSources, offlineWeb, openProjectFile, piRuntime, Project, readFd, writeIn, type AgentRuntime, type CreditFacts, type DirectorOptions, type MessageRoute, type Renderer, type StudioEvent, type Storyboard, type UserRef } from '@doc2video/agent';
 import type { Config, ConfigStore } from './config.js';
 import { prepareMaterials } from './materials.js';
 import { applyProxy } from './net.js';
@@ -180,7 +180,7 @@ async function buildRuntime(meta: ProjectMeta, cfg: Config, research?: boolean):
     reviewer = { runtime: piRuntime(catalog.models, r.model), prices: r.prices };
   }
   // Every project runs on Pi, which works with any provider. The Claude Agent SDK and Codex runtimes are parked: their
-  // code stays in packages/agent (@frametell/agent/runtime/claude, /codex) but Studio does not offer them — two more agent loops to
+  // code stays in packages/agent (@doc2video/agent/runtime/claude, /codex) but Studio does not offer them — two more agent loops to
   // keep in step was not worth it yet. To bring one back, branch on meta.runtime here, e.g.:
   //   if (meta.runtime === 'claude-agent-sdk') return { runtime: claudeRuntime({ apiKey, baseUrl, model: id }), prices };
   //   if (meta.runtime === 'codex') return { runtime: codexRuntime({ apiKey, baseUrl, model: id }), prices };
@@ -489,7 +489,7 @@ class Runner {
   private async launch(task: (d: Director) => Promise<unknown>, o: { exporting?: boolean } = {}) {
     if (this.status === 'running' || this.halted) return;
     const other = heldElsewhere(this.dir);
-    if (other) { this.emit({ type: 'error', message: this.tr(`这个项目正在另一个帧言窗口里制作（进程 ${other}），请在那里继续`, `This project is being made in another Frametell window (process ${other}). Continue there.`) }); return; }
+    if (other) { this.emit({ type: 'error', message: this.tr(`这个项目正在另一个doc2video窗口里制作（进程 ${other}），请在那里继续`, `This project is being made in another doc2video window (process ${other}). Continue there.`) }); return; }
     const lock = studioFile(this.dir, 'run.lock');
     fs.writeFileSync(lock, String(process.pid));
     const release = () => { try { if (+fs.readFileSync(lock, 'utf8') === process.pid) fs.rmSync(lock); } catch {} };

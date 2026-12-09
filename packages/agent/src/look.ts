@@ -7,7 +7,7 @@
 // storyboard.json (`look`: a style card, a palette, one of the style's fonts, a line), and it is turned into a Look here.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR } from '@frametell/engine/tools/project.mjs';
+import { ENGINE_DIR } from '@doc2video/engine/tools/project.mjs';
 
 /** the line: how rough the hand is (0 ruled, 1 the runtime's own, up to 2), how much a stroke bows, its width, and
  *  whether each stroke is traced once */

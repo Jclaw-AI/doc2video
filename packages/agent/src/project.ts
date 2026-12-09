@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { execFile, spawn } from 'node:child_process';
-import { ENGINE_DIR, linkProject } from '@frametell/engine/tools/project.mjs';
-import { lintStoryboard, type StoryboardIssue } from '@frametell/engine/tools/storyboard-lint.mjs';
-import type { FilmGateResult } from '@frametell/engine/tools/film-gate.mjs';
-import type { ChildCmd, ProjectFiles } from '@frametell/voice';
-import { FFMPEG } from '@frametell/engine/tools/bins.mjs';
+import { ENGINE_DIR, linkProject } from '@doc2video/engine/tools/project.mjs';
+import { lintStoryboard, type StoryboardIssue } from '@doc2video/engine/tools/storyboard-lint.mjs';
+import type { FilmGateResult } from '@doc2video/engine/tools/film-gate.mjs';
+import type { ChildCmd, ProjectFiles } from '@doc2video/voice';
+import { FFMPEG } from '@doc2video/engine/tools/bins.mjs';
 import { confine } from './tools/sandbox.js';
 import { gitAsync, gitSync, stageAll, stageAllSync } from './git.js';
 import { listIn, openProjectFile, readIn, writeIn, type OpenFile } from './projectfs.js';
@@ -38,8 +38,8 @@ export interface Storyboard { title: string; summary: string; durationSec?: numb
  *  the service's own secrets under any name (a database URL carries its password). NODE_OPTIONS and NODE_PATH stay out:
  *  they make every Node the shell starts load other code. The user's proxy (core/src/net.ts applyProxy, any case) passes:
  *  on a network that only reaches out through it, the engine and the shell reach nothing without it. */
-const PASSES = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|LC_[A-Z]+|TZ|TMPDIR|TEMP|TMP|TERM|CHROME_PATH|FFMPEG_PATH|PLAYWRIGHT_BROWSERS_PATH|NODE_EXTRA_CA_CERTS|HTTPS_PROXY|HTTP_PROXY|ALL_PROXY|NO_PROXY|RENDER_FRAME_TIMEOUT_MS|FRAMETELL_[A-Z_]+|SYSTEMROOT|WINDIR|COMSPEC|PATHEXT|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES|PROGRAMFILES\(X86\))$/i;
-const SECRET = /KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|AUTH|URL/i;   // never, even under a name that passes (FRAMETELL_*)
+const PASSES = /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|LC_[A-Z]+|TZ|TMPDIR|TEMP|TMP|TERM|CHROME_PATH|FFMPEG_PATH|PLAYWRIGHT_BROWSERS_PATH|NODE_EXTRA_CA_CERTS|HTTPS_PROXY|HTTP_PROXY|ALL_PROXY|NO_PROXY|RENDER_FRAME_TIMEOUT_MS|DOC2VIDEO_[A-Z_]+|SYSTEMROOT|WINDIR|COMSPEC|PATHEXT|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES|PROGRAMFILES\(X86\))$/i;
+const SECRET = /KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|AUTH|URL/i;   // never, even under a name that passes (DOC2VIDEO_*)
 export const childEnv = (): Record<string, string> =>
   Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined && PASSES.test(e[0]) && !SECRET.test(e[0])));
 
@@ -82,12 +82,12 @@ export async function cutFrame(dir: string, from: OpenFile, before: string[], af
 /** how a host runs a child that reads what the agent made (an engine tool, ffmpeg, a document parser): inside the
  *  shell's sandbox when the network is taken away (the hosted sandbox), with no network and only `dir` writable */
 export const confinedCmd = (dir: string, cmd: string, args: string[]): [string, string[]] =>
-  process.env.FRAMETELL_SANDBOX_NONET === '1' ? confine(dir, cmd, args) : [cmd, args];
+  process.env.DOC2VIDEO_SANDBOX_NONET === '1' ? confine(dir, cmd, args) : [cmd, args];
 export const engineCmd = (dir: string, args: string[]): [string, string[]] => confinedCmd(dir, process.execPath, args);
 /** confinedCmd for a package that cannot import this one (voice's narrate), with the environment a child gets */
 export const childCmd: ChildCmd = (dir, cmd, argv) => { const [c, a] = confinedCmd(dir, cmd, argv); return { cmd: c, argv: a, env: nodeEnv() }; };
 
-/** a project's files for narrate (@frametell/voice): written and read only through projectfs, never through a link */
+/** a project's files for narrate (@doc2video/voice): written and read only through projectfs, never through a link */
 export const projectFiles: ProjectFiles = { write: (d, r, x) => writeIn(d, r, x), read: (d, r) => readIn(d, r) };
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -110,7 +110,7 @@ export function gateResult(x: unknown): FilmGateResult {
  * kept to a different precision) is still the same film, and its frames are not drawn again. Read through projectfs.
  */
 /** the host keeps the film's versions itself: no git in the project (Project.commit) */
-const noHistory = () => process.env.FRAMETELL_HISTORY === 'off';
+const noHistory = () => process.env.DOC2VIDEO_HISTORY === 'off';
 export function liveStamp(dir: string): string {
   const files = ['script.js', 'voice.js', ...listIn(dir, 'pages').map((f) => `pages/${f}`)];
   const h = createHash('sha1');
@@ -320,7 +320,7 @@ export class Project {
   }
 
   // ── history: every change the agent makes is a commit, so any step can be undone (git revert) ──
-  // A host that keeps a film's versions itself (Frametell Cloud: FRAMETELL_HISTORY=off) has no git here: a step is
+  // A host that keeps a film's versions itself (doc2video Cloud: DOC2VIDEO_HISTORY=off) has no git here: a step is
   // still a commit to the director (its event says the step was finished), but nothing is written
   private git(args: string[]) { return gitSync(this.dir, args, childEnv()); }
   private gitAsync(args: string[]) { return gitAsync(this.dir, args, childEnv()); }
@@ -328,8 +328,8 @@ export class Project {
   initRepo() {
     if (noHistory() || fs.existsSync(this.file('.git'))) return;
     this.git(['init', '-q', '-b', 'main']);
-    this.git(['config', 'user.name', 'Frametell']);
-    this.git(['config', 'user.email', 'studio@frametell.local']);
+    this.git(['config', 'user.name', 'doc2video']);
+    this.git(['config', 'user.email', 'studio@doc2video.local']);
   }
   initHistory() {
     if (noHistory()) return;

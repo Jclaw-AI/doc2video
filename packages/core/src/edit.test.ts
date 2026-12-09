@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { Project } from '@frametell/agent';
+import { Project } from '@doc2video/agent';
 import { baseOf, draftPages, editFile, editMessage, commitVersion, listVersions, pageView, putPage, restoreVersion, saveDraft } from './edit.js';
 
 /** a film of two pages with a history of one step (`Project created`) */

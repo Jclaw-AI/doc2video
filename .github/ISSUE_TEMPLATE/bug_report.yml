@@ -33,8 +33,8 @@ body:
       options:
         - Desktop app (macOS)
         - Desktop app (Windows)
-        - Browser (frametell serve)
-        - Command line (frametell run)
+        - Browser (doc2video serve)
+        - Command line (doc2video run)
     validations:
       required: true
   - type: input

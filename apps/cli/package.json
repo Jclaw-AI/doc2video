@@ -1,18 +1,21 @@
 {
-  "name": "frametell",
-  "version": "0.8.0",
+  "name": "doc2video",
+  "version": "0.2.0",
   "private": true,
   "description": "Tell stories, frame by frame. Turn your ideas and material into vivid explainer videos with an AI director. Local-first, any model.",
   "license": "AGPL-3.0-only",
-  "author": "Sitor Team (https://sitor.ai)",
-  "homepage": "https://github.com/sitor-ai/frametell#readme",
+  "author": "JClawAI (https://jclawai.net)",
+  "contributors": [
+    "Sitor Team (https://sitor.ai), original Frametell authors"
+  ],
+  "homepage": "https://github.com/Jclaw-AI/doc2video#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sitor-ai/frametell.git",
+    "url": "git+https://github.com/Jclaw-AI/doc2video.git",
     "directory": "apps/cli"
   },
   "bugs": {
-    "url": "https://github.com/sitor-ai/frametell/issues"
+    "url": "https://github.com/Jclaw-AI/doc2video/issues"
   },
   "keywords": [
     "explainer video",
@@ -21,14 +24,14 @@
     "storyboard",
     "narration",
     "tts",
-    "frametell"
+    "doc2video"
   ],
   "engines": {
     "node": ">=22.19"
   },
   "type": "module",
   "bin": {
-    "frametell": "./dist/cli.js"
+    "doc2video": "./dist/cli.js"
   },
   "files": [
     "dist"
@@ -39,13 +42,13 @@
     "dev": "node dist/cli.js"
   },
   "dependencies": {
-    "@frametell/agent": "workspace:*",
-    "@frametell/engine": "workspace:*",
-    "@frametell/models": "workspace:*",
-    "@frametell/voice": "workspace:*",
+    "@doc2video/agent": "workspace:*",
+    "@doc2video/engine": "workspace:*",
+    "@doc2video/models": "workspace:*",
+    "@doc2video/voice": "workspace:*",
     "@hono/node-server": "1.19.5",
     "hono": "4.9.12",
-    "@frametell/core": "workspace:*",
-    "@frametell/ui": "workspace:*"
+    "@doc2video/core": "workspace:*",
+    "@doc2video/ui": "workspace:*"
   }
 }

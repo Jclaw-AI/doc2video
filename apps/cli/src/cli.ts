@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// frametell run <material…> [--style warm-story] [--duration 60] [--model anthropic/claude-opus-5-5] [--lang zh|en]
+// doc2video run <material…> [--style warm-story] [--duration 60] [--model anthropic/claude-opus-5-5] [--lang zh|en]
 //                     [--voice zh_male_yuanboxiaoshu_uranus_bigtts] [--title …] [--out dir]
 // Headless end-to-end run: storyboard (auto-approved) → script → narration → pages → review → render.
 // Keys come from the environment: ANTHROPIC_API_KEY (recommended), OPENAI_API_KEY, GEMINI_API_KEY,
@@ -7,11 +7,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createProject } from '@frametell/engine/tools/project.mjs';
-import { createCatalog, type ProviderKey } from '@frametell/models';
-import { elevenLabsTts, volcengineTts } from '@frametell/voice';
-import { Director, piRuntime, type AgentRuntime, type StudioEvent } from '@frametell/agent';
-import { locale, tr } from '@frametell/core';
+import { createProject } from '@doc2video/engine/tools/project.mjs';
+import { createCatalog, type ProviderKey } from '@doc2video/models';
+import { elevenLabsTts, volcengineTts } from '@doc2video/voice';
+import { Director, piRuntime, type AgentRuntime, type StudioEvent } from '@doc2video/agent';
+import { locale, tr } from '@doc2video/core';
 
 const ENV_KEYS: Record<string, string> = {
   anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', google: 'GEMINI_API_KEY',
@@ -27,7 +27,7 @@ const sec = (t0: number) => ((Date.now() - t0) / 1000).toFixed(0).padStart(4) + 
 
 async function run(argv: string[]) {
   const { o, pos } = args(argv);
-  if (!pos.length) { console.error(tr('用法：frametell run <资料文件…> [--style warm-story] [--duration 60] [--model anthropic/claude-opus-5-5] [--lang zh|en]', 'Usage: frametell run <material…> [--style warm-story] [--duration 60] [--model anthropic/claude-opus-5-5] [--lang zh|en]')); process.exit(1); }
+  if (!pos.length) { console.error(tr('用法：doc2video run <资料文件…> [--style warm-story] [--duration 60] [--model anthropic/claude-opus-5-5] [--lang zh|en]', 'Usage: doc2video run <material…> [--style warm-story] [--duration 60] [--model anthropic/claude-opus-5-5] [--lang zh|en]')); process.exit(1); }
   const keys: ProviderKey[] = Object.entries(ENV_KEYS).filter(([, env]) => process.env[env]).map(([providerId, env]) => ({ providerId, apiKey: process.env[env]! }));
   const catalog = await createCatalog({ keys });
   const [prov, ...rest] = (o.model || '').split('/');
@@ -45,7 +45,7 @@ async function run(argv: string[]) {
 
   const style = o.style || 'warm-story';
   const title = o.title || path.basename(pos[0]).replace(/\.[^.]+$/, '');
-  const dir = path.resolve(o.out || path.join(os.homedir(), '.frametell', 'projects', `${new Date().toISOString().slice(0, 10)}-${title}-${Date.now().toString(36)}`));
+  const dir = path.resolve(o.out || path.join(os.homedir(), '.doc2video', 'projects', `${new Date().toISOString().slice(0, 10)}-${title}-${Date.now().toString(36)}`));
   if (!fs.existsSync(path.join(dir, 'script.js'))) {
     createProject(dir, { title, style, lang });
     fs.mkdirSync(path.join(dir, 'materials'), { recursive: true });
@@ -77,7 +77,7 @@ async function serveCmd(argv: string[]) {
   const { o } = args(argv);
   const { startServer } = await import('./server.js');
   const { url } = startServer(+(o.port || process.env.PORT || 5317));
-  console.log(tr(`\n  帧言已启动\n  ${url}\n`, `\n  Frametell is running\n  ${url}\n`));
+  console.log(tr(`\n  doc2video已启动\n  ${url}\n`, `\n  doc2video is running\n  ${url}\n`));
   if (!('no-open' in o) && !process.env.NO_OPEN) {
     const { spawn } = await import('node:child_process');
     const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
@@ -89,4 +89,4 @@ async function serveCmd(argv: string[]) {
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === 'run') run(rest).catch((e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
 else if (!cmd || cmd === 'serve' || cmd.startsWith('--')) serveCmd(cmd?.startsWith('--') ? [cmd, ...rest] : rest);
-else console.log(tr('用法：frametell            启动面板\n      frametell run <资料…>  无界面跑完整条流程', 'Usage: frametell              open the studio\n       frametell run <material…>  make a whole video without the panel'));
+else console.log(tr('用法：doc2video            启动面板\n      doc2video run <资料…>  无界面跑完整条流程', 'Usage: doc2video              open the studio\n       doc2video run <material…>  make a whole video without the panel'));

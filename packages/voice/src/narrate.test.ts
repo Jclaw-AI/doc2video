@@ -6,7 +6,7 @@ import path from 'node:path';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { execFile } from 'node:child_process';
-import { FFMPEG } from '@frametell/engine/tools/bins.mjs';
+import { FFMPEG } from '@doc2video/engine/tools/bins.mjs';
 import { directChild, mediaDuration, scriptData } from './narrate.js';
 
 const tmp = (p: string) => fs.mkdtempSync(path.join(os.tmpdir(), p));
@@ -15,11 +15,11 @@ test('script.js is read as data by a child process: code in it that reaches for 
   const dir = tmp('ft-scriptdata-');
   try {
     fs.writeFileSync(path.join(dir, 'script.js'), `(function (root) {
-  try { root.constructor.constructor('return process')().env.FRAMETELL_REACHED_HOST = 'yes'; } catch {}
+  try { root.constructor.constructor('return process')().env.DOC2VIDEO_REACHED_HOST = 'yes'; } catch {}
   root.SCRIPT = { META: { lang: 'zh', voice: { speaker: 'v1' } }, PAGES: [{ id: 'p01', cues: ['第一句。', { t: '第二句。', hold: 0.5 }] }] };
 })(globalThis);`);
     const data = await scriptData(dir, directChild);
-    assert.equal(process.env.FRAMETELL_REACHED_HOST, undefined);
+    assert.equal(process.env.DOC2VIDEO_REACHED_HOST, undefined);
     assert.deepEqual(data.pages.map((p) => p.id), ['p01']);
     assert.equal(data.meta.voice.speaker, 'v1');
     assert.equal(data.duration, null);

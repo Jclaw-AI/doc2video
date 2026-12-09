@@ -47,9 +47,9 @@ test('the common calls a shell, Node, ffmpeg and Chromium make stay allowed', ()
 
 test('bubblewrap gets its own user namespace with none nested, no capabilities, and the image\'s seccomp filter on a descriptor', () => {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ft-seccomp-')));
-  const was = process.env.FRAMETELL_SANDBOX_SECCOMP;
+  const was = process.env.DOC2VIDEO_SANDBOX_SECCOMP;
   try {
-    delete process.env.FRAMETELL_SANDBOX_SECCOMP;
+    delete process.env.DOC2VIDEO_SANDBOX_SECCOMP;
     const [c1, a1] = bwrapCommand(dir, '/bin/true', []);
     assert.equal(c1, 'bwrap');
     assert.deepEqual(a1.slice(0, 4), ['--unshare-user', '--disable-userns', '--cap-drop', 'ALL']);
@@ -57,7 +57,7 @@ test('bubblewrap gets its own user namespace with none nested, no capabilities, 
 
     const file = path.join(dir, 'seccomp.bpf');
     writeSeccompFilter(file, 'arm64');
-    process.env.FRAMETELL_SANDBOX_SECCOMP = file;
+    process.env.DOC2VIDEO_SANDBOX_SECCOMP = file;
     const [c2, a2] = bwrapCommand(dir, '/bin/true', ['x']);
     assert.equal(c2, '/bin/sh');
     assert.deepEqual(a2.slice(0, 3), ['-c', 'exec bwrap --seccomp 9 "$@" 9<"$0"', file]);
@@ -67,13 +67,13 @@ test('bubblewrap gets its own user namespace with none nested, no capabilities, 
     assert.ok(!usesBwrap('/bin/sh', ['-c', 'bwrap']));
 
     // a filter named but missing (or not a filter) is an error, never a sandbox without it
-    process.env.FRAMETELL_SANDBOX_SECCOMP = path.join(dir, 'missing.bpf');
+    process.env.DOC2VIDEO_SANDBOX_SECCOMP = path.join(dir, 'missing.bpf');
     assert.throws(() => bwrapCommand(dir, '/bin/true', []), /not a readable seccomp filter/);
     fs.writeFileSync(path.join(dir, 'odd.bpf'), 'abc');
-    process.env.FRAMETELL_SANDBOX_SECCOMP = path.join(dir, 'odd.bpf');
+    process.env.DOC2VIDEO_SANDBOX_SECCOMP = path.join(dir, 'odd.bpf');
     assert.throws(() => bwrapCommand(dir, '/bin/true', []), /not a readable seccomp filter/);
   } finally {
-    if (was === undefined) delete process.env.FRAMETELL_SANDBOX_SECCOMP; else process.env.FRAMETELL_SANDBOX_SECCOMP = was;
+    if (was === undefined) delete process.env.DOC2VIDEO_SANDBOX_SECCOMP; else process.env.DOC2VIDEO_SANDBOX_SECCOMP = was;
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

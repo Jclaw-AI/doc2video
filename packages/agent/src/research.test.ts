@@ -13,7 +13,7 @@ import { trimToolResults } from './runtime/pi.js';
 import { Director } from './director.js';
 import type { AgentRuntime, SessionOptions } from './runtime/types.js';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-research-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-research-'));
 const noWeb: Web = { search: async () => [], read: async (url) => ({ url, text: `the page at ${url}` }) };
 const run = (tool: { execute: Function }, args: object) => tool.execute('id', args, undefined) as Promise<{ content: { text: string }[]; terminate?: boolean }>;
 const out = async (tool: { execute: Function }, args: object) => (await run(tool, args)).content[0].text;
@@ -21,8 +21,8 @@ const out = async (tool: { execute: Function }, args: object) => (await run(tool
 test('a request points at pages, repositories and, on this machine, folders', () => {
   const dir = tmp();
   try {
-    const s = findSources(`讲讲 https://github.com/sitor-ai/frametell/tree/main/packages/agent 这个，参考 https://example.com/post。还有 "${dir}" 和 /Users/nobody/nothing-here`, { local: true });
-    assert.deepEqual(s.repos, [{ url: 'https://github.com/sitor-ai/frametell', host: 'github.com', owner: 'sitor-ai', name: 'frametell', sub: 'packages/agent' }]);
+    const s = findSources(`讲讲 https://github.com/Jclaw-AI/doc2video/tree/main/packages/agent 这个，参考 https://example.com/post。还有 "${dir}" 和 /Users/nobody/nothing-here`, { local: true });
+    assert.deepEqual(s.repos, [{ url: 'https://github.com/Jclaw-AI/doc2video', host: 'github.com', owner: 'Jclaw-AI', name: 'doc2video', sub: 'packages/agent' }]);
     assert.deepEqual(s.urls, ['https://example.com/post']);
     assert.deepEqual(s.local, [dir]);   // a path that does not exist is not a source
     // a hosted service never reads its own disk, whatever the request names

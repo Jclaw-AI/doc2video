@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ElevenLabsError, listElevenLabsVoices, volcengineResources } from '@frametell/voice';
+import { ElevenLabsError, listElevenLabsVoices, volcengineResources } from '@doc2video/voice';
 import { patchConfig, withDefaults } from './config.js';
 
 test('a Volcengine voice id is tried on the resources it likely belongs to, likeliest first', () => {

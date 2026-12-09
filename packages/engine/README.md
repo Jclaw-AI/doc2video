@@ -1,6 +1,6 @@
-# @frametell/engine
+# @doc2video/engine
 
-Frametell's video engine. A video is a project directory; the engine plays it, takes snapshots of it and renders it to MP4.
+doc2video's video engine. A video is a project directory; the engine plays it, takes snapshots of it and renders it to MP4.
 
 ## Project directory
 

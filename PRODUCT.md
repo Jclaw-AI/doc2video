@@ -8,7 +8,7 @@ web
 
 First priority is **knowledge creators**: people who explain investing, psychology, history, science, books or technology. They have material (documents, PDFs, slides, images, a page of Markdown) and want to turn it into a 1–10 minute explainer video that moves and is ready to publish.
 
-They install Frametell on their own computer and usually use it in a focused session: hand the material to the director agent, watch it work step by step, sign off at key moments such as the storyboard, and come away with the film, subtitles and publishing notes. They don't touch code and don't want to tune parameters.
+They install doc2video on their own computer and usually use it in a focused session: hand the material to the director agent, watch it work step by step, sign off at key moments such as the storyboard, and come away with the film, subtitles and publishing notes. They don't touch code and don't want to tune parameters.
 
 ## Product Purpose
 

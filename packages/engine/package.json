@@ -1,18 +1,21 @@
 {
-  "name": "@frametell/engine",
-  "version": "0.8.0",
+  "name": "@doc2video/engine",
+  "version": "0.2.0",
   "private": true,
   "description": "Hand-drawn explainer video engine: page runtime as a pure function of time, components, styles, and the render pipeline.",
   "license": "AGPL-3.0-only",
-  "author": "Sitor Team (https://sitor.ai)",
-  "homepage": "https://github.com/sitor-ai/frametell#readme",
+  "author": "JClawAI (https://jclawai.net)",
+  "contributors": [
+    "Sitor Team (https://sitor.ai), original Frametell authors"
+  ],
+  "homepage": "https://github.com/Jclaw-AI/doc2video#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sitor-ai/frametell.git",
+    "url": "git+https://github.com/Jclaw-AI/doc2video.git",
     "directory": "packages/engine"
   },
   "bugs": {
-    "url": "https://github.com/sitor-ai/frametell/issues"
+    "url": "https://github.com/Jclaw-AI/doc2video/issues"
   },
   "type": "module",
   "files": [

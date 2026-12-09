@@ -16,7 +16,7 @@ const en: typeof zh = {
   exportDir: {
     title: 'Export folder',
     desc: 'Every mp4 export, with and without subtitles, is also saved here, replacing an earlier export of the same name. Leave it empty to keep exports in the project only.',
-    placeholder: '~/Movies/Frametell',
+    placeholder: '~/Movies/doc2video',
     choose: 'Choose folder…',
     clear: 'Don’t save a copy',
   },
@@ -82,7 +82,7 @@ const en: typeof zh = {
     ffmpeg: 'Video encoding',
     git: 'Version history (undo)',
     node: 'Node.js',
-    where: 'Settings are saved in ~/.frametell/config.json, readable only by you.',
+    where: 'Settings are saved in ~/.doc2video/config.json, readable only by you.',
   },
 };
 

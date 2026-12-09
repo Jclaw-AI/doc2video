@@ -1,18 +1,21 @@
 {
-  "name": "@frametell/core",
-  "version": "0.8.0",
+  "name": "@doc2video/core",
+  "version": "0.2.0",
   "private": true,
-  "description": "Frametell's application core: settings, projects and their runs, events. Transport-agnostic; the CLI serves it over HTTP and the desktop app over IPC.",
+  "description": "doc2video's application core: settings, projects and their runs, events. Transport-agnostic; the CLI serves it over HTTP and the desktop app over IPC.",
   "license": "AGPL-3.0-only",
-  "author": "Sitor Team (https://sitor.ai)",
-  "homepage": "https://github.com/sitor-ai/frametell#readme",
+  "author": "JClawAI (https://jclawai.net)",
+  "contributors": [
+    "Sitor Team (https://sitor.ai), original Frametell authors"
+  ],
+  "homepage": "https://github.com/Jclaw-AI/doc2video#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sitor-ai/frametell.git",
+    "url": "git+https://github.com/Jclaw-AI/doc2video.git",
     "directory": "packages/core"
   },
   "bugs": {
-    "url": "https://github.com/sitor-ai/frametell/issues"
+    "url": "https://github.com/Jclaw-AI/doc2video/issues"
   },
   "type": "module",
   "main": "./dist/index.js",
@@ -36,10 +39,10 @@
     "test": "node --test dist/*.test.js"
   },
   "dependencies": {
-    "@frametell/agent": "workspace:*",
-    "@frametell/engine": "workspace:*",
-    "@frametell/models": "workspace:*",
-    "@frametell/voice": "workspace:*",
+    "@doc2video/agent": "workspace:*",
+    "@doc2video/engine": "workspace:*",
+    "@doc2video/models": "workspace:*",
+    "@doc2video/voice": "workspace:*",
     "jszip": "3.10.1",
     "mammoth": "1.12.3",
     "undici": "7.30.0",

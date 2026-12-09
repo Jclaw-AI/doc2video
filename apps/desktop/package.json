@@ -1,8 +1,8 @@
 {
-  "name": "@frametell/desktop",
-  "version": "0.8.0",
+  "name": "@doc2video/desktop",
+  "version": "0.2.0",
   "private": true,
-  "description": "Frametell for macOS and Windows: the core in Electron's main process, the panel in a window, IPC in between.",
+  "description": "doc2video for macOS and Windows: the core in Electron's main process, the panel in a window, IPC in between.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "dist/main.js",
@@ -11,12 +11,12 @@
     "start": "electron ."
   },
   "dependencies": {
-    "@frametell/core": "workspace:*",
-    "@frametell/ui": "workspace:*"
+    "@doc2video/core": "workspace:*",
+    "@doc2video/ui": "workspace:*"
   },
   "devDependencies": {
     "electron": "44.4.5",
     "electron-builder": "26.16.1"
   },
-  "productName": "Frametell"
+  "productName": "doc2video"
 }

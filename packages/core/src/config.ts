@@ -4,13 +4,13 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { CustomProviderConfig } from '@frametell/models';
-import { SEARCH_PROVIDERS, searchProvider, type SearchProviderId, type SearchSettings } from '@frametell/agent';
+import type { CustomProviderConfig } from '@doc2video/models';
+import { SEARCH_PROVIDERS, searchProvider, type SearchProviderId, type SearchSettings } from '@doc2video/agent';
 import { maskProxy } from './net.js';
 import type { LocalePref, PublicSettings, RuntimeId, SettingsPatch, VoiceChoice } from './types.js';
 import { tr } from './i18n.js';
 
-export const DATA_DIR = process.env.FRAMETELL_HOME || path.join(os.homedir(), '.frametell');
+export const DATA_DIR = process.env.DOC2VIDEO_HOME || path.join(os.homedir(), '.doc2video');
 export const PROJECTS_DIR = path.join(DATA_DIR, 'projects');
 /** the longest 「创作偏好」 kept: it rides along in every agent session's system prompt */
 export const MAX_PREFERENCES = 2000;
@@ -155,7 +155,7 @@ export function patchConfig(c: Config, patch: SettingsPatch): Config {
   }
   if (patch.exportDir !== undefined) {
     const d = patch.exportDir.trim().replace(/^~(?=$|[\\/])/, os.homedir());
-    if (d && !path.isAbsolute(d)) throw new Error(tr('导出位置要写完整路径，例如 ~/Movies/帧言', 'Write the export folder as a full path, e.g. ~/Movies/Frametell'));
+    if (d && !path.isAbsolute(d)) throw new Error(tr('导出位置要写完整路径，例如 ~/Movies/doc2video', 'Write the export folder as a full path, e.g. ~/Movies/doc2video'));
     if (d) next.exportDir = path.resolve(d); else delete next.exportDir;
   }
   if (patch.locale) { if (patch.locale === 'auto') delete next.locale; else next.locale = patch.locale; }

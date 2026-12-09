@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// In development the panel runs on Vite and talks to a local core: `frametell --port 5317 --no-open`,
+// In development the panel runs on Vite and talks to a local core: `doc2video --port 5317 --no-open`,
 // then open http://localhost:5173/?token=… (the token printed by the CLI).
 export default defineConfig({
   plugins: [react()],

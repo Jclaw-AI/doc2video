@@ -1,5 +1,5 @@
 // OpenAI Codex SDK runtime: Codex's agent loop (shell + apply_patch) on OpenAI models. API keys for now; a ChatGPT-plan
-// login can be added once Frametell joins OpenAI's Sign in with ChatGPT program. CODEX_HOME is isolated per
+// login can be added once doc2video joins OpenAI's Sign in with ChatGPT program. CODEX_HOME is isolated per
 // project so the user's own Codex login and config are never used implicitly.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -46,7 +46,7 @@ export function codexRuntime(o: CodexRuntimeOptions): AgentRuntime {
           try {
             // Codex reads a picture by its name: it gets a private copy of the checked bytes, never the project's name
             const pics = imagesIn(s.cwd, input.images);
-            tmp = pics.length ? fs.mkdtempSync(path.join(os.tmpdir(), 'frametell-pics-')) : undefined;
+            tmp = pics.length ? fs.mkdtempSync(path.join(os.tmpdir(), 'doc2video-pics-')) : undefined;
             const local = pics.map(({ file, data }, i) => { const p = path.join(tmp!, `${i}${path.extname(file)}`); fs.writeFileSync(p, data); return { type: 'local_image' as const, path: p }; });
             const { events } = await thread.runStreamed([{ type: 'text', text }, ...local], { signal: abort.signal });
             for await (const e of events as AsyncIterable<ThreadEvent>) {

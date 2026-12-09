@@ -30,7 +30,7 @@ function rowState(p: ProjectView): { label: string; tone: string; action?: { tex
 }
 
 const ALL = '*', NONE = '';
-const TAB_KEY = 'frametell.home.group';
+const TAB_KEY = 'doc2video.home.group';
 const readTab = () => { try { return localStorage.getItem(TAB_KEY) ?? ALL; } catch { return ALL; } };
 const saveTab = (g: string) => { try { localStorage.setItem(TAB_KEY, g); } catch {} };
 

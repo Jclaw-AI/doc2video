@@ -1,8 +1,8 @@
 import type zh from '../zh/common';
 
 const en: typeof zh = {
-  product: 'Frametell',
-  home: 'Frametell home',
+  product: 'doc2video',
+  home: 'doc2video home',
   toLight: 'Switch to light',
   toDark: 'Switch to dark',
   light: 'Light',

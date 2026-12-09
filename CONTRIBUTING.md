@@ -1,4 +1,4 @@
-# Contributing to Frametell
+# Contributing to doc2video
 
 Thanks for helping. Bug reports, ideas, new styles and pull requests are all welcome.
 
@@ -13,7 +13,7 @@ Thanks for helping. Bug reports, ideas, new styles and pull requests are all wel
 You need Node.js 22.19 or later, pnpm 10, and Chrome, Edge or Chromium installed. FFmpeg is bundled.
 
 ```bash
-git clone https://github.com/sitor-ai/frametell.git && cd frametell
+git clone https://github.com/Jclaw-AI/doc2video.git && cd doc2video
 pnpm install
 pnpm build
 
@@ -23,13 +23,13 @@ node apps/cli/dist/cli.js serve
 
 To make a film you need a key for a model provider and, for voiceover, an ElevenLabs or Volcengine TTS key. You can add them under Settings in the studio, or set them as environment variables (see the README).
 
-Your projects, settings and keys are stored in `~/.frametell`. Nothing in that directory belongs in the repository.
+Your projects, settings and keys are stored in `~/.doc2video`. Nothing in that directory belongs in the repository.
 
 ## The codebase
 
 | Package | What it does |
 |---|---|
-| `apps/cli` | The `frametell` command and the local HTTP server for the studio |
+| `apps/cli` | The `doc2video` command and the local HTTP server for the studio |
 | `apps/desktop` | The Electron desktop app |
 | `packages/ui` | The studio interface (React, Vite, Tailwind) |
 | `packages/core` | Projects, settings, runs and exports |
@@ -58,10 +58,10 @@ CI runs the same three commands on every pull request.
 
 ## License
 
-Frametell is licensed under the [AGPL-3.0](LICENSE).
+doc2video is licensed under the [AGPL-3.0](LICENSE).
 
 Before your first pull request can be merged, you'll be asked to accept our
 [Contributor License Agreement](CLA.md): a bot comments on the pull request, and you reply with one sentence. You do
 this once, and it covers all your later contributions. You keep the copyright in your work; the agreement lets Hangzhou
-Sitor Cloud Technology Co., Ltd. include it in Frametell and offer Frametell under other licenses as well, such as a
+Sitor Cloud Technology Co., Ltd. include it in doc2video and offer doc2video under other licenses as well, such as a
 commercial license.
