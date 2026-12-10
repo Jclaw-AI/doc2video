@@ -49,8 +49,8 @@
     "test": "node --test dist/*.test.js"
   },
   "dependencies": {
-    "@earendil-works/pi-agent-core": "1.1.0",
-    "@earendil-works/pi-ai": "1.1.0",
+    "@earendil-works/pi-agent-core": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
     "@doc2video/engine": "workspace:*",
     "@doc2video/models": "workspace:*",
     "@doc2video/voice": "workspace:*",

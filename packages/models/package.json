@@ -35,6 +35,6 @@
     "test": "node --test dist/*.test.js"
   },
   "dependencies": {
-    "@earendil-works/pi-ai": "1.1.0"
+    "@earendil-works/pi-ai": "1.8.0"
   }
 }
