@@ -137,8 +137,8 @@ importers:
         specifier: ^1.7.0
         version: 1.7.0
       playwright-core:
-        specifier: 1.61.1
-        version: 1.61.1
+        specifier: 1.65.2
+        version: 1.65.2
       roughjs:
         specifier: ^4.6.6
         version: 4.6.6
@@ -2293,9 +2293,9 @@ packages:
     resolution: {integrity: sha512-Oo/NZcSWccq8KyoG7gLE9fnltgHns+pNCjCAp/WmjsUySi+sX7y4z4Xqu4fVb42CDHzRPl33fjzT15V1wvcyhA==}
     engines: {node: '>=16.0.0'}
 
-  playwright-core@1.61.1:
-    resolution: {integrity: sha512-h7Qlt6m4REp25qvIdvbDtVmD4LqVXfpRxhORv9L0jzETM05p4fuPJ3dKyuSXQxDSbXnmS79HAgi9589lGSpLkg==}
-    engines: {node: '>=18'}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
     hasBin: true
 
   plist@3.1.0:
@@ -5185,7 +5185,7 @@ snapshots:
       pvutils: 1.2.0
       tslib: 2.8.1
 
-  playwright-core@1.61.1: {}
+  playwright-core@1.65.2: {}
 
   plist@3.1.0:
     dependencies:

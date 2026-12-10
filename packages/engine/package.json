@@ -40,7 +40,7 @@
     "ffmpeg-static": "^5.2.0",
     "katex": "^0.18.9",
     "lxgw-wenkai-webfont": "^1.7.0",
-    "playwright-core": "1.61.1",
+    "playwright-core": "1.65.2",
     "roughjs": "^4.6.6",
     "simple-icons": "^16.33.0"
   },
