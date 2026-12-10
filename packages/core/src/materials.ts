@@ -71,8 +71,9 @@ const isEntry = (f: unknown): f is PreparedMaterial => {
 export async function parseInChild(dir: string, lang: MaterialLang, script = fileURLToPath(new URL('./materials-child.js', import.meta.url))): Promise<{ files: PreparedMaterial[] }> {
   // loaded here, not at the top: the child imports this module and needs none of the agent
   const { confinedCmd, nodeEnv } = await import('@doc2video/agent');
-  // the child reads its own script and what that imports: this package (dist/ and node_modules/), read-only
-  const [cmd, argv] = confinedCmd(dir, process.execPath, [script, lang], [path.dirname(path.dirname(script))]);
+  // the child reads its own script and what that imports, read-only: this package and the ones beside it that it
+  // imports (packages/ in a checkout, node_modules/@doc2video/ when installed), which a checkout keeps under home
+  const [cmd, argv] = confinedCmd(dir, process.execPath, [script, lang], [path.dirname(path.dirname(path.dirname(script)))]);
   const out = await new Promise<string>((ok, fail) => execFile(cmd, argv, { cwd: dir, env: nodeEnv(), encoding: 'utf8', timeout: 300_000, maxBuffer: 16 << 20 },
     (e, so, se) => (e ? fail(new Error(`the documents could not be read: ${String(se || e.message).trim().slice(-1000)}`)) : ok(String(so)))));
   let r: { files?: unknown } | undefined;
