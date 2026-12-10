@@ -86,8 +86,8 @@ export async function cutFrame(dir: string, from: OpenFile, before: string[], af
 
 /** how a host runs a child that reads what the agent made (an engine tool, ffmpeg, a document parser): inside the
  *  shell's sandbox when the network is taken away (the hosted sandbox), with no network and only `dir` writable */
-export const confinedCmd = (dir: string, cmd: string, args: string[]): [string, string[]] =>
-  process.env.DOC2VIDEO_SANDBOX_NONET === '1' ? confine(dir, cmd, args) : [cmd, args];
+export const confinedCmd = (dir: string, cmd: string, args: string[], also: string[] = []): [string, string[]] =>
+  process.env.DOC2VIDEO_SANDBOX_NONET === '1' ? confine(dir, cmd, args, process.platform, also) : [cmd, args];
 export const engineCmd = (dir: string, args: string[]): [string, string[]] => confinedCmd(dir, process.execPath, args);
 /** confinedCmd for a package that cannot import this one (voice's narrate), with the environment a child gets */
 export const childCmd: ChildCmd = (dir, cmd, argv) => { const [c, a] = confinedCmd(dir, cmd, argv); return { cmd: c, argv: a, env: nodeEnv() }; };

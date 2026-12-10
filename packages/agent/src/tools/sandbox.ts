@@ -79,9 +79,11 @@ export const usesBwrap = (cmd: string, argv: string[]): boolean => cmd === 'bwra
 const nonet = () => process.env.DOC2VIDEO_SANDBOX_NONET === '1';
 const required = () => process.env.DOC2VIDEO_SANDBOX_REQUIRED === '1';
 
-/** the command that runs `cmd argv` confined to `root` (the same command where no sandbox is available) */
-export function confine(root: string, cmd: string, argv: string[], platform: NodeJS.Platform = process.platform): [string, string[]] {
+/** the command that runs `cmd argv` confined to `root` (the same command where no sandbox is available). `also`: folders
+ *  the host lets it read besides (the package a child's own script is in, which a checkout keeps under home) */
+export function confine(root: string, cmd: string, argv: string[], platform: NodeJS.Platform = process.platform, also: string[] = []): [string, string[]] {
   const r = real(root) ?? root;
+  const more = also.map((d) => real(d) ?? d);
   if (platform === 'darwin') {
     const hidden = [...new Set(['/Users', real(os.homedir()) ?? os.homedir(), '/Volumes', '/private/tmp', '/private/var/tmp', ...extraHidden().map((d) => real(d) ?? d)])];
     const profile = [
@@ -89,20 +91,20 @@ export function confine(root: string, cmd: string, argv: string[], platform: Nod
       '(allow default)',
       ...(nonet() ? ['(deny network*)'] : []),
       `(deny file-read-data file-write* ${hidden.map((d) => `(subpath ${q(d)})`).join(' ')})`,
-      `(allow file-read-data ${readable().map((d) => `(subpath ${q(d)})`).join(' ')})`,
+      `(allow file-read-data ${[...readable(), ...more].map((d) => `(subpath ${q(d)})`).join(' ')})`,
       `(allow file-read-data file-write* (subpath ${q(r)}))`,
       `(deny file-read-data file-write* (subpath ${q(path.join(r, '.studio'))}))`,   // the studio's record of the run
       `(deny file-write* (subpath ${q(path.join(r, '.git'))}))`,   // its hooks and config run in the studio's own git
     ].join('\n');
     return ['/usr/bin/sandbox-exec', ['-p', profile, cmd, ...argv]];
   }
-  if (platform === 'linux' && hasBwrap()) return bwrapCommand(r, cmd, argv);
+  if (platform === 'linux' && hasBwrap()) return bwrapCommand(r, cmd, argv, more);
   if (required() || nonet()) throw new Error('DOC2VIDEO_SANDBOX_REQUIRED is set (DOC2VIDEO_SANDBOX_NONET requires it too), but there is no sandbox here (bubblewrap on Linux, sandbox-exec on macOS)');
   return [cmd, argv];
 }
 
 /** the bubblewrap command for `cmd argv` confined to the real folder `r` (exported for its tests: confine() picks it on Linux) */
-export function bwrapCommand(r: string, cmd: string, argv: string[]): [string, string[]] {
+export function bwrapCommand(r: string, cmd: string, argv: string[], also: string[] = []): [string, string[]] {
   const hidden = [...new Set([os.homedir(), ...extraHidden()])].filter((d) => d !== '/' && fs.existsSync(d));
   const filter = seccompFile();
   const args = [
@@ -113,7 +115,7 @@ export function bwrapCommand(r: string, cmd: string, argv: string[]): [string, s
     ...(nonet() ? ['--unshare-net', '--unshare-pid', '--unshare-ipc', '--new-session', '--tmpfs', '/dev/shm'] : []),
     ...hidden.flatMap((d) => ['--tmpfs', d]),
     // what the project needs from a hidden folder comes back: the project itself (writable), the engine and Node
-    ...readable().filter((d) => hidden.some((h) => inside(d, h))).flatMap((d) => ['--ro-bind', d, d]),
+    ...[...readable(), ...also].filter((d) => hidden.some((h) => inside(d, h))).flatMap((d) => ['--ro-bind', d, d]),
     '--bind', r, r, ...(fs.existsSync(path.join(r, '.studio')) ? ['--tmpfs', path.join(r, '.studio')] : []),   // the studio's record of the run
     ...(fs.existsSync(path.join(r, '.git')) ? ['--ro-bind', path.join(r, '.git'), path.join(r, '.git')] : []),   // its hooks and config run in the studio's own git
     '--chdir', r, '--die-with-parent', cmd, ...argv,
