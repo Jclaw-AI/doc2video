@@ -45,7 +45,7 @@
     "simple-icons": "^16.33.0"
   },
   "devDependencies": {
-    "esbuild": "^0.25.10",
+    "esbuild": "^0.28.2",
     "three": "^0.180.0"
   },
   "scripts": {
